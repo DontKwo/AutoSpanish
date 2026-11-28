@@ -1,0 +1,8 @@
+AutoSpanish turns any Spanish or English word into a grammar-annotated flashcard on Android.
+
+Key Features:
+- Offline Spanish Dictionary: ~78,900 Wiktionary-derived headwords with noun gender, articles, plurals, adjective pairs, verb conjugation tables, false-friend warnings, and regional notes.
+- 50-Word Starter Pack: Ready on first launch with essential A1-A2 verbs, nouns, adjectives, and phrases in a curated Starter Essentials list.
+- Spaced-Repetition Flashcards & Learn Mode: Study lists with flip cards, multiple-choice quizzes, and typed recall drills.
+- Camera OCR & Fallback Translation: Scan printed Spanish words with on-device ML Kit OCR, optional offline ML Kit models, or MyMemory lookup.
+- Portable Backups & Exports: Export word lists to CSV, Quizlet text, PDF, or DOCX, and back up your entire library as JSON.

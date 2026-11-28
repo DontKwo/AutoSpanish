@@ -16,12 +16,12 @@ android {
         versionName = "1.0"
     }
 
-    signingConfigs {
-        create("release") {
-            val ksPath = System.getenv("ANDROID_KEYSTORE_PATH")
-            enableV1Signing = true
-            enableV2Signing = true
-            if (!ksPath.isNullOrBlank()) {
+    val ksPath = System.getenv("ANDROID_KEYSTORE_PATH")
+    if (!ksPath.isNullOrBlank()) {
+        signingConfigs {
+            create("release") {
+                enableV1Signing = true
+                enableV2Signing = true
                 storeFile = file(ksPath)
                 storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD") ?: ""
                 keyAlias = System.getenv("ANDROID_KEY_ALIAS") ?: ""
@@ -33,12 +33,17 @@ android {
     buildTypes {
         release {
             val relSign = signingConfigs.findByName("release")
-            if (relSign?.storeFile?.exists() == true) {
+            if (relSign != null && relSign.storeFile?.exists() == true) {
                 signingConfig = relSign
             }
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
+    }
+
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
     }
 
     compileOptions {

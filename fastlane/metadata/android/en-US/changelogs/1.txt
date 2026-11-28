@@ -1,0 +1,1 @@
+Initial release featuring offline Spanish dictionary lookup, 50-word starter vocabulary pack, spaced-repetition flashcards, Learn mode quizzes, camera OCR, and JSON/CSV/PDF/DOCX export.
