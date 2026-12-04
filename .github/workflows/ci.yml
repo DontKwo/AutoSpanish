@@ -29,7 +29,9 @@ jobs:
 
       - name: Clone ai-dev-tools
         shell: bash
-        run: git clone --depth 1 https://github.com/DontKwo/ai-dev-tools.git "${{ runner.temp }}/_aitools"
+        run: |
+          git clone --no-checkout https://github.com/DontKwo/ai-dev-tools.git "${{ runner.temp }}/_aitools"
+          git -C "${{ runner.temp }}/_aitools" checkout 9b0f7c63ad95b1ad87d74a0e21820a361770228d
 
       - name: Setup Java JDK 17
         uses: actions/setup-java@v5
@@ -40,7 +42,7 @@ jobs:
       - name: Run Strict Linter and Link Check
         shell: bash
         run: |
-          if ! uv run --no-project python "${{ runner.temp }}/_aitools/scripts/claudemd_linter.py" . --level strict --full --no-cache; then
+          if ! uv run --no-project python "${{ runner.temp }}/_aitools/scripts/ai_linter.py" . --level strict --full --no-cache; then
             cat "${{ runner.temp }}/_aitools/scripts"/lint_report_*.txt || true
             exit 1
           fi
@@ -190,7 +192,9 @@ jobs:
 
       - name: Clone ai-dev-tools
         shell: bash
-        run: git clone --depth 1 https://github.com/DontKwo/ai-dev-tools.git "${{ runner.temp }}/_aitools"
+        run: |
+          git clone --no-checkout https://github.com/DontKwo/ai-dev-tools.git "${{ runner.temp }}/_aitools"
+          git -C "${{ runner.temp }}/_aitools" checkout 9b0f7c63ad95b1ad87d74a0e21820a361770228d
 
       - name: Render and Sync Compose Screenshots
         run: |

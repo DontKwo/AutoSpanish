@@ -84,13 +84,7 @@ class AssetDictionaries private constructor(context: Context) {
         map
     }
 
-    /**
-     * Looks up a Spanish word the user typed, falling back past the dictionary's exact spelling
-     * when the word is a common inflection the source only recorded on a related entry: a
-     * feminine/masculine/plural form stored as a field on the base spelling (e.g. "embarazada" on
-     * "embarazado"), a reflexive infinitive missing its "-se" (e.g. "casarse" -> "casar"), or a
-     * regular plural missing its "-s" (e.g. "juntos" -> "junto").
-     */
+    /** Looks up a typed Spanish word, falling back to stored inflections, reflexive and plural bases. */
     fun resolveSpanish(raw: String): DictionaryEntry? {
         val lower = raw.lowercase()
         dictionaryBySpanish[lower]?.let { return it }
