@@ -43,7 +43,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.dp
+import com.autospanish.app.ui.theme.Dim
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import com.autospanish.app.data.TranslationDirection
@@ -100,13 +100,13 @@ fun OcrCaptureScreen(
         topBar = {
             TopAppBar(
                 title = { Text("Scan text") },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, null) } },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") } },
             )
         },
     ) { padding ->
         Column(
-            modifier = Modifier.fillMaxSize().padding(padding).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.fillMaxSize().padding(padding).padding(Dim.d16),
+            verticalArrangement = Arrangement.spacedBy(Dim.d12),
         ) {
             Button(
                 onClick = {
@@ -122,7 +122,7 @@ fun OcrCaptureScreen(
                 },
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Icon(Icons.Filled.CameraAlt, contentDescription = null, modifier = Modifier.padding(end = 8.dp))
+                Icon(Icons.Filled.CameraAlt, contentDescription = null, modifier = Modifier.padding(end = Dim.d8))
                 Text("Take photo")
             }
 
@@ -140,18 +140,18 @@ fun OcrCaptureScreen(
                     contentDescription = null,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(180.dp)
-                        .clip(RoundedCornerShape(12.dp)),
+                        .height(Dim.d180)
+                        .clip(RoundedCornerShape(Dim.d12)),
                 )
             }
 
             if (isProcessing) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                    CircularProgressIndicator(modifier = Modifier.size(Dim.d20), strokeWidth = Dim.d2)
                     Text(
                         "Reading text...",
                         style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.padding(start = 10.dp),
+                        modifier = Modifier.padding(start = Dim.d10),
                     )
                 }
             }
@@ -166,7 +166,7 @@ fun OcrCaptureScreen(
 
             if (candidateWords.isNotEmpty()) {
                 Text("Tap the words you want to add:", style = MaterialTheme.typography.bodyMedium)
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(Dim.d8)) {
                     items(candidateWords) { word ->
                         FilterChip(
                             selected = word in selectedWords,

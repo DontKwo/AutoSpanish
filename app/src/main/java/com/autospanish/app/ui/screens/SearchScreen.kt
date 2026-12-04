@@ -31,7 +31,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
+import com.autospanish.app.ui.theme.Dim
 import com.autospanish.app.data.WordEntity
 import com.autospanish.app.ui.AppViewModel
 import com.autospanish.app.ui.components.ConfirmDialog
@@ -64,7 +64,7 @@ fun SearchScreen(viewModel: AppViewModel, onBack: () -> Unit) {
             if (selectionMode) {
                 TopAppBar(
                     title = { Text("${selectedIds.size} selected") },
-                    navigationIcon = { IconButton(onClick = ::exitSelectionMode) { Icon(Icons.Filled.Close, null) } },
+                    navigationIcon = { IconButton(onClick = ::exitSelectionMode) { Icon(Icons.Filled.Close, contentDescription = "Exit selection") } },
                     actions = {
                         IconButton(
                             onClick = {
@@ -99,7 +99,7 @@ fun SearchScreen(viewModel: AppViewModel, onBack: () -> Unit) {
                             },
                         )
                     },
-                    navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, null) } },
+                    navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") } },
                     actions = {
                         if (results.isNotEmpty()) {
                             IconButton(onClick = { selectionMode = true }) { Icon(Icons.Filled.Checklist, contentDescription = "Select") }
@@ -111,7 +111,7 @@ fun SearchScreen(viewModel: AppViewModel, onBack: () -> Unit) {
     ) { padding ->
         if (results.isEmpty()) {
             Column(
-                modifier = Modifier.fillMaxSize().padding(padding).padding(24.dp),
+                modifier = Modifier.fillMaxSize().padding(padding).padding(Dim.d24),
                 verticalArrangement = Arrangement.Center,
             ) {
                 Text(
@@ -125,8 +125,8 @@ fun SearchScreen(viewModel: AppViewModel, onBack: () -> Unit) {
         } else {
             LazyColumn(
                 modifier = Modifier.fillMaxSize().padding(padding),
-                contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                contentPadding = PaddingValues(Dim.d16),
+                verticalArrangement = Arrangement.spacedBy(Dim.d10),
             ) {
                 items(results, key = { it.id }) { word ->
                     WordCard(

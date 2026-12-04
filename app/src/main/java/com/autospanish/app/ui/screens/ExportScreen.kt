@@ -28,7 +28,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.dp
+import com.autospanish.app.ui.theme.Dim
 import com.autospanish.app.export.CsvExporter
 import com.autospanish.app.export.DocxExporter
 import com.autospanish.app.export.PdfExporter
@@ -60,29 +60,29 @@ fun ExportScreen(viewModel: AppViewModel, listId: Long, onBack: () -> Unit) {
         topBar = {
             TopAppBar(
                 title = { Text("Export") },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, null) } },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") } },
             )
         },
     ) { padding ->
         Column(
-            modifier = Modifier.fillMaxSize().padding(padding).padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.fillMaxSize().padding(padding).padding(Dim.d20),
+            verticalArrangement = Arrangement.spacedBy(Dim.d12),
         ) {
             Text("${words.size} words will be exported", style = MaterialTheme.typography.bodyMedium)
             Button(onClick = { csvLauncher.launch("autospanish_export.csv") }, modifier = Modifier.fillMaxWidth()) {
-                Icon(Icons.Filled.TableChart, contentDescription = null, modifier = Modifier.padding(end = 8.dp))
+                Icon(Icons.Filled.TableChart, contentDescription = null, modifier = Modifier.padding(end = Dim.d8))
                 Text("Export as CSV")
             }
             Button(onClick = { quizletLauncher.launch("autospanish_quizlet_import.txt") }, modifier = Modifier.fillMaxWidth()) {
-                Icon(Icons.Filled.Style, contentDescription = null, modifier = Modifier.padding(end = 8.dp))
+                Icon(Icons.Filled.Style, contentDescription = null, modifier = Modifier.padding(end = Dim.d8))
                 Text("Export for Quizlet import (.txt)")
             }
             Button(onClick = { pdfLauncher.launch("autospanish_export.pdf") }, modifier = Modifier.fillMaxWidth()) {
-                Icon(Icons.Filled.PictureAsPdf, contentDescription = null, modifier = Modifier.padding(end = 8.dp))
+                Icon(Icons.Filled.PictureAsPdf, contentDescription = null, modifier = Modifier.padding(end = Dim.d8))
                 Text("Export as PDF")
             }
             Button(onClick = { docxLauncher.launch("autospanish_export.docx") }, modifier = Modifier.fillMaxWidth()) {
-                Icon(Icons.Filled.Description, contentDescription = null, modifier = Modifier.padding(end = 8.dp))
+                Icon(Icons.Filled.Description, contentDescription = null, modifier = Modifier.padding(end = Dim.d8))
                 Text("Export as DOCX")
             }
         }

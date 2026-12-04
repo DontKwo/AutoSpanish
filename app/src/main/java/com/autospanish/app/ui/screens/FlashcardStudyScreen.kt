@@ -39,7 +39,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.unit.dp
+import com.autospanish.app.ui.theme.Dim
 import com.autospanish.app.data.SortMode
 import com.autospanish.app.study.ReviewRating
 import com.autospanish.app.ui.AppViewModel
@@ -62,7 +62,7 @@ fun FlashcardStudyScreen(viewModel: AppViewModel, source: String, onBack: () -> 
         topBar = {
             TopAppBar(
                 title = { Text(sourceTitle(source, lists)) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, null) } },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") } },
                 actions = {
                     IconButton(onClick = { sortMenuExpanded = true }) { Icon(Icons.AutoMirrored.Filled.Sort, contentDescription = "Sort") }
                     DropdownMenu(expanded = sortMenuExpanded, onDismissRequest = { sortMenuExpanded = false }) {
@@ -78,7 +78,7 @@ fun FlashcardStudyScreen(viewModel: AppViewModel, source: String, onBack: () -> 
     ) { padding ->
         if (words.isEmpty()) {
             Column(modifier = Modifier.fillMaxSize().padding(padding), verticalArrangement = Arrangement.Center) {
-                Text("Nothing to study here yet.", modifier = Modifier.fillMaxWidth().padding(24.dp))
+                Text("Nothing to study here yet.", modifier = Modifier.fillMaxWidth().padding(Dim.d24))
             }
             return@Scaffold
         }
@@ -87,7 +87,7 @@ fun FlashcardStudyScreen(viewModel: AppViewModel, source: String, onBack: () -> 
         val rotation by animateFloatAsState(targetValue = if (flipped) 180f else 0f, label = "flip")
 
         Column(
-            modifier = Modifier.fillMaxSize().padding(padding).padding(20.dp),
+            modifier = Modifier.fillMaxSize().padding(padding).padding(Dim.d20),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             LinearProgressIndicator(
@@ -98,17 +98,14 @@ fun FlashcardStudyScreen(viewModel: AppViewModel, source: String, onBack: () -> 
                 "${index + 1} / ${words.size}",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 8.dp),
+                modifier = Modifier.padding(top = Dim.d8),
             )
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(Dim.d12))
 
+            val cardFlip = Modifier.fillMaxWidth().aspectRatio(1.4f).graphicsLayer { rotationY = rotation; cameraDistance = 12f * density }
+            val cardTint = MaterialTheme.colorScheme.primary.copy(alpha = 0.08f)
             Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .aspectRatio(1.4f)
-                    .graphicsLayer { rotationY = rotation; cameraDistance = 12f * density }
-                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.08f), RoundedCornerShape(20.dp))
-                    .clickable { flipped = !flipped },
+                modifier = cardFlip.background(cardTint, RoundedCornerShape(Dim.d20)).clickable { flipped = !flipped },
                 contentAlignment = Alignment.Center,
             ) {
                 val spanishJoined = word.spanish.joinToString(", ")
@@ -127,14 +124,14 @@ fun FlashcardStudyScreen(viewModel: AppViewModel, source: String, onBack: () -> 
                 }
             }
 
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(Dim.d12))
             WordDetailMenu(word)
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Dim.d8))
 
             if (flipped) {
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    modifier = Modifier.fillMaxWidth().padding(bottom = Dim.d8),
+                    horizontalArrangement = Arrangement.spacedBy(Dim.d6),
                 ) {
                     OutlinedButton(
                         onClick = {
@@ -181,7 +178,7 @@ fun FlashcardStudyScreen(viewModel: AppViewModel, source: String, onBack: () -> 
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(Dim.d12),
             ) {
                 OutlinedButton(
                     onClick = {
@@ -190,7 +187,7 @@ fun FlashcardStudyScreen(viewModel: AppViewModel, source: String, onBack: () -> 
                     },
                     modifier = Modifier.weight(1f),
                 ) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null, modifier = Modifier.padding(end = 8.dp))
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null, modifier = Modifier.padding(end = Dim.d8))
                     Text("Previous")
                 }
                 Button(
@@ -201,7 +198,7 @@ fun FlashcardStudyScreen(viewModel: AppViewModel, source: String, onBack: () -> 
                     modifier = Modifier.weight(1f),
                 ) {
                     Text("Next")
-                    Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, modifier = Modifier.padding(start = 8.dp))
+                    Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, modifier = Modifier.padding(start = Dim.d8))
                 }
             }
         }

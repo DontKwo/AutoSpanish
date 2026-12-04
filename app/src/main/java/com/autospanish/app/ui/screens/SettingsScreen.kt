@@ -35,7 +35,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.dp
+import com.autospanish.app.ui.theme.Dim
 import com.autospanish.app.ui.AppViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -51,13 +51,13 @@ fun SettingsScreen(viewModel: AppViewModel, onBack: () -> Unit, onOpenBackup: ()
         topBar = {
             TopAppBar(
                 title = { Text("Settings") },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, null) } },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") } },
             )
         },
     ) { padding ->
         Column(
-            modifier = Modifier.fillMaxSize().padding(padding).padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            modifier = Modifier.fillMaxSize().padding(padding).padding(Dim.d20),
+            verticalArrangement = Arrangement.spacedBy(Dim.d16),
         ) {
             SettingsSection(title = "Appearance", icon = Icons.Filled.Palette) {
                 DarkModeOption("Follow system", darkModeOverride == 0) { viewModel.setDarkModeOverride(0) }
@@ -84,7 +84,7 @@ fun SettingsScreen(viewModel: AppViewModel, onBack: () -> Unit, onOpenBackup: ()
                         }
                     },
                     enabled = !downloading,
-                    modifier = Modifier.padding(top = 10.dp).fillMaxWidth(),
+                    modifier = Modifier.padding(top = Dim.d10).fillMaxWidth(),
                 ) { Text(if (downloading) "Downloading..." else "Download offline models") }
             }
 
@@ -104,14 +104,14 @@ private fun SettingsSection(
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = Dim.d0),
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(modifier = Modifier.padding(Dim.d16)) {
             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(end = 8.dp))
+                Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(end = Dim.d8))
                 Text(title, style = MaterialTheme.typography.titleMedium)
             }
-            Column(modifier = Modifier.padding(top = 10.dp), content = content)
+            Column(modifier = Modifier.padding(top = Dim.d10), content = content)
         }
     }
 }
@@ -123,6 +123,6 @@ private fun DarkModeOption(label: String, selected: Boolean, onClick: () -> Unit
         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
     ) {
         RadioButton(selected = selected, onClick = onClick)
-        Text(label, modifier = Modifier.padding(start = 8.dp))
+        Text(label, modifier = Modifier.padding(start = Dim.d8))
     }
 }

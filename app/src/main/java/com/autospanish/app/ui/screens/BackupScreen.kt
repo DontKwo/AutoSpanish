@@ -35,7 +35,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.dp
+import com.autospanish.app.ui.theme.Dim
 import com.autospanish.app.ui.AppViewModel
 import kotlinx.coroutines.launch
 
@@ -65,13 +65,13 @@ fun BackupScreen(viewModel: AppViewModel, onBack: () -> Unit) {
         topBar = {
             TopAppBar(
                 title = { Text("Backup & Restore") },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, null) } },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") } },
             )
         },
     ) { padding ->
         Column(
-            modifier = Modifier.fillMaxSize().padding(padding).padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.fillMaxSize().padding(padding).padding(Dim.d20),
+            verticalArrangement = Arrangement.spacedBy(Dim.d12),
         ) {
             Text("Back up all your words, lists, and sets to a JSON file you control.", style = MaterialTheme.typography.bodyMedium)
             Button(
@@ -81,12 +81,12 @@ fun BackupScreen(viewModel: AppViewModel, onBack: () -> Unit) {
             ) {
                 if (isBusy) {
                     CircularProgressIndicator(
-                        modifier = Modifier.size(18.dp).padding(end = 8.dp),
-                        strokeWidth = 2.dp,
+                        modifier = Modifier.size(Dim.d18).padding(end = Dim.d8),
+                        strokeWidth = Dim.d2,
                         color = MaterialTheme.colorScheme.onPrimary,
                     )
                 } else {
-                    Icon(Icons.Filled.CloudUpload, contentDescription = null, modifier = Modifier.padding(end = 8.dp))
+                    Icon(Icons.Filled.CloudUpload, contentDescription = null, modifier = Modifier.padding(end = Dim.d8))
                 }
                 Text(if (isBusy) "Working..." else "Export backup")
             }
@@ -95,7 +95,7 @@ fun BackupScreen(viewModel: AppViewModel, onBack: () -> Unit) {
                 enabled = !isBusy,
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Icon(Icons.Filled.Restore, contentDescription = null, modifier = Modifier.padding(end = 8.dp))
+                Icon(Icons.Filled.Restore, contentDescription = null, modifier = Modifier.padding(end = Dim.d8))
                 Text("Restore from backup")
             }
         }

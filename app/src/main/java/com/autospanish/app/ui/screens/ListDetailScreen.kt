@@ -41,7 +41,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
+import com.autospanish.app.ui.theme.Dim
 import com.autospanish.app.data.SortMode
 import com.autospanish.app.data.WordEntity
 import com.autospanish.app.ui.AppViewModel
@@ -102,7 +102,7 @@ fun ListDetailScreen(
             if (selectionMode) {
                 TopAppBar(
                     title = { Text("${selectedIds.size} selected") },
-                    navigationIcon = { IconButton(onClick = ::exitSelectionMode) { Icon(Icons.Filled.Close, null) } },
+                    navigationIcon = { IconButton(onClick = ::exitSelectionMode) { Icon(Icons.Filled.Close, contentDescription = "Exit selection") } },
                     actions = {
                         IconButton(
                             onClick = {
@@ -135,7 +135,7 @@ fun ListDetailScreen(
             } else {
                 TopAppBar(
                     title = { Text(list?.name ?: "") },
-                    navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, null) } },
+                    navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") } },
                     actions = {
                         IconButton(onClick = { sortMenuExpanded = true }) { Icon(Icons.AutoMirrored.Filled.Sort, contentDescription = "Sort") }
                         DropdownMenu(expanded = sortMenuExpanded, onDismissRequest = { sortMenuExpanded = false }) {
@@ -172,15 +172,15 @@ fun ListDetailScreen(
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
             if (words.isNotEmpty()) {
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    modifier = Modifier.fillMaxWidth().padding(Dim.d16),
+                    horizontalArrangement = Arrangement.spacedBy(Dim.d12),
                 ) {
                     Button(onClick = onStudy, modifier = Modifier.fillMaxWidth().weight(1f)) {
-                        Icon(Icons.Filled.Style, contentDescription = null, modifier = Modifier.padding(end = 8.dp))
+                        Icon(Icons.Filled.Style, contentDescription = null, modifier = Modifier.padding(end = Dim.d8))
                         Text("Study")
                     }
                     OutlinedButton(onClick = onLearn, modifier = Modifier.fillMaxWidth().weight(1f)) {
-                        Icon(Icons.Filled.School, contentDescription = null, modifier = Modifier.padding(end = 8.dp))
+                        Icon(Icons.Filled.School, contentDescription = null, modifier = Modifier.padding(end = Dim.d8))
                         Text("Learn")
                     }
                 }
@@ -191,7 +191,7 @@ fun ListDetailScreen(
                     value = filterQuery,
                     onValueChange = { filterQuery = it },
                     placeholder = { Text("Filter this list") },
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = Dim.d16),
                     singleLine = true,
                     trailingIcon = {
                         if (filterQuery.isNotEmpty()) {
@@ -216,7 +216,7 @@ fun ListDetailScreen(
                     )
                     Text(
                         "Tap + to add one, or use the camera to scan text.",
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(top = 4.dp),
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = Dim.d24).padding(top = Dim.d4),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = androidx.compose.ui.text.style.TextAlign.Center,
@@ -237,8 +237,8 @@ fun ListDetailScreen(
             } else {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    contentPadding = PaddingValues(Dim.d16),
+                    verticalArrangement = Arrangement.spacedBy(Dim.d10),
                 ) {
                     items(displayedWords, key = { it.id }) { word ->
                         WordCard(

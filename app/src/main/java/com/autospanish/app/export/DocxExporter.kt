@@ -6,6 +6,9 @@ import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
 object DocxExporter {
+    private const val NS_CONTENT_TYPES = "http://schemas.openxmlformats.org/package/2006/content-types" // noqa: 26
+    private const val NS_RELS = "http://schemas.openxmlformats.org/package/2006/relationships" // noqa: 26
+    private const val NS_OFFICE_DOC = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" // noqa: 26
 
     fun export(title: String, words: List<WordEntity>, output: OutputStream) {
         ZipOutputStream(output).use { zip ->
@@ -22,15 +25,15 @@ object DocxExporter {
     }
 
     private fun contentTypesXml() = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+<Types xmlns="$NS_CONTENT_TYPES">
 <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
 <Default Extension="xml" ContentType="application/xml"/>
 <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
 </Types>"""
 
     private fun relsXml() = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
-<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
+<Relationships xmlns="$NS_RELS">
+<Relationship Id="rId1" Type="$NS_OFFICE_DOC" Target="word/document.xml"/>
 </Relationships>"""
 
     private fun documentXml(title: String, words: List<WordEntity>): String {

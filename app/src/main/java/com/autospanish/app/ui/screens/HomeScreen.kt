@@ -44,7 +44,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
+import com.autospanish.app.ui.theme.Dim
 import com.autospanish.app.data.WordListEntity
 import com.autospanish.app.ui.AppViewModel
 import com.autospanish.app.ui.components.PickerDialog
@@ -77,7 +77,7 @@ fun HomeScreen(
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = onQuickAdd,
-                icon = { Icon(Icons.Filled.Add, null) },
+                icon = { Icon(Icons.Filled.Add, contentDescription = "Add") },
                 text = { Text("Add word") },
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary,
@@ -86,8 +86,8 @@ fun HomeScreen(
     ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+            contentPadding = PaddingValues(Dim.d16),
+            verticalArrangement = Arrangement.spacedBy(Dim.d14),
         ) {
             item { SmartReviewCard(onStudySmart, onLearnSmart) }
 
@@ -132,18 +132,18 @@ private fun SmartReviewCard(onStudySmart: () -> Unit, onLearnSmart: () -> Unit) 
         onClick = onLearnSmart,
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = Dim.d0),
     ) {
-        Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(modifier = Modifier.padding(Dim.d16), verticalAlignment = Alignment.CenterVertically) {
             Box(
                 modifier = Modifier
-                    .size(44.dp)
+                    .size(Dim.d44)
                     .background(MaterialTheme.colorScheme.primary, CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(Icons.Filled.AutoAwesome, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary)
             }
-            Column(modifier = Modifier.padding(start = 14.dp).weight(1f)) {
+            Column(modifier = Modifier.padding(start = Dim.d14).weight(1f)) {
                 Text(
                     "Smart Review",
                     style = MaterialTheme.typography.titleMedium,
@@ -154,17 +154,17 @@ private fun SmartReviewCard(onStudySmart: () -> Unit, onLearnSmart: () -> Unit) 
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f),
                 )
-                Row(modifier = Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(modifier = Modifier.padding(top = Dim.d10), horizontalArrangement = Arrangement.spacedBy(Dim.d8)) {
                     TextButton(onClick = onStudySmart) {
-                        Icon(Icons.Filled.Style, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Text(" Study", modifier = Modifier.padding(start = 4.dp))
+                        Icon(Icons.Filled.Style, contentDescription = null, modifier = Modifier.size(Dim.d18))
+                        Text(" Study", modifier = Modifier.padding(start = Dim.d4))
                     }
                     TextButton(onClick = onLearnSmart) {
                         Text("Learn")
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowForward,
                             contentDescription = null,
-                            modifier = Modifier.size(18.dp).padding(start = 4.dp),
+                            modifier = Modifier.size(Dim.d18).padding(start = Dim.d4),
                         )
                     }
                 }
@@ -188,7 +188,7 @@ private fun SectionHeader(title: String, onAddClick: () -> Unit) {
 @Composable
 private fun EmptyListsState() {
     Column(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
+        modifier = Modifier.fillMaxWidth().padding(vertical = Dim.d24),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(
@@ -200,7 +200,7 @@ private fun EmptyListsState() {
             "Tap + to create your first list",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 4.dp),
+            modifier = Modifier.padding(top = Dim.d4),
         )
     }
 }
@@ -228,19 +228,19 @@ private fun ListCard(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = Dim.d1),
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 16.dp, bottom = 16.dp),
+            modifier = Modifier.fillMaxWidth().padding(start = Dim.d16, end = Dim.d4, top = Dim.d16, bottom = Dim.d16),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(Dim.d10),
         ) {
             if (list.isGlobal) {
                 Icon(
                     Icons.Filled.Star,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.secondary,
-                    modifier = Modifier.size(20.dp),
+                    modifier = Modifier.size(Dim.d20),
                 )
             }
             Column(modifier = Modifier.weight(1f)) {
@@ -274,7 +274,7 @@ private fun ListCard(
                 Icons.AutoMirrored.Filled.ArrowForward,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(18.dp),
+                modifier = Modifier.size(Dim.d18),
             )
         }
     }
