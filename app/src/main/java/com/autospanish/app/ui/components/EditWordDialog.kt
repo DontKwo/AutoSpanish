@@ -12,7 +12,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.unit.dp
+import com.autospanish.app.ui.theme.Dim
 import com.autospanish.app.data.WordEntity
 
 @Composable
@@ -43,7 +43,7 @@ fun EditWordDialog(
                     value = english,
                     onValueChange = { english = it },
                     label = { Text("English (comma-separated)") },
-                    modifier = androidx.compose.ui.Modifier.padding(top = 8.dp),
+                    modifier = androidx.compose.ui.Modifier.padding(top = Dim.d8),
                 )
             }
         },

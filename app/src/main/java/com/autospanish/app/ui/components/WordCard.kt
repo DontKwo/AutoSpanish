@@ -29,7 +29,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
+import com.autospanish.app.ui.theme.Dim
 import com.autospanish.app.data.PartOfSpeech
 import com.autospanish.app.data.WordEntity
 import com.autospanish.app.grammar.GenderHeuristic
@@ -55,17 +55,17 @@ fun WordCard(
 
     Card(
         modifier = if (selectionMode) modifier.fillMaxWidth().clickable { onToggleSelect() } else modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        shape = RoundedCornerShape(Dim.d16),
+        elevation = CardDefaults.cardElevation(defaultElevation = Dim.d2),
     ) {
-        Column(modifier = Modifier.padding(14.dp)) {
+        Column(modifier = Modifier.padding(Dim.d14)) {
             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                 if (selectionMode) {
                     Checkbox(checked = selected, onCheckedChange = { onToggleSelect() })
                 } else {
                     PosBadge(word.partOfSpeech)
                 }
-                androidx.compose.foundation.layout.Spacer(Modifier.width(8.dp))
+                androidx.compose.foundation.layout.Spacer(Modifier.width(Dim.d8))
                 Column(Modifier.weight(1f)) {
                     val primary = if (spanishFirst) spanishHeadline(word) else word.englishMeanings.joinToString("; ")
                     val secondary = if (spanishFirst) word.englishMeanings.joinToString("; ") else spanishHeadline(word)
@@ -143,8 +143,8 @@ internal fun WordFlagsAndInfoPanel(word: WordEntity, expandedInfo: WordInfoKind?
     val autoFlags = buildAutoFlags(word)
     if (autoFlags.isNotEmpty() || word.timesTried > 0 || word.isDueForReview || word.isLeech) {
         Row(
-            modifier = Modifier.padding(top = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            modifier = Modifier.padding(top = Dim.d8),
+            horizontalArrangement = Arrangement.spacedBy(Dim.d6),
         ) {
             if (word.timesTried > 0) MasteryChip(word.masteryPercent)
             if (word.isDueForReview) FlagChip("Review due", false)
@@ -156,10 +156,10 @@ internal fun WordFlagsAndInfoPanel(word: WordEntity, expandedInfo: WordInfoKind?
     expandedInfo?.let { kind ->
         Column(
             modifier = Modifier
-                .padding(top = 10.dp)
+                .padding(top = Dim.d10)
                 .fillMaxWidth()
-                .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(10.dp))
-                .padding(10.dp)
+                .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(Dim.d10))
+                .padding(Dim.d10)
                 .clickable { onDismissInfo() },
         ) {
             Text(text = infoText(word, kind), style = MaterialTheme.typography.bodyMedium)
@@ -187,8 +187,8 @@ internal fun PosBadge(pos: PartOfSpeech) {
         color = MaterialTheme.colorScheme.primary,
         modifier = Modifier
             .wrapContentWidth()
-            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f), RoundedCornerShape(6.dp))
-            .padding(horizontal = 6.dp, vertical = 3.dp),
+            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f), RoundedCornerShape(Dim.d6))
+            .padding(horizontal = Dim.d6, vertical = Dim.d3),
     )
 }
 
@@ -205,8 +205,8 @@ private fun MasteryChip(percent: Int) {
         color = color,
         fontWeight = FontWeight.Medium,
         modifier = Modifier
-            .background(color.copy(alpha = 0.12f), RoundedCornerShape(6.dp))
-            .padding(horizontal = 6.dp, vertical = 3.dp),
+            .background(color.copy(alpha = 0.12f), RoundedCornerShape(Dim.d6))
+            .padding(horizontal = Dim.d6, vertical = Dim.d3),
     )
 }
 
@@ -219,8 +219,8 @@ private fun FlagChip(text: String, warning: Boolean) {
         color = color,
         fontWeight = FontWeight.Medium,
         modifier = Modifier
-            .background(color.copy(alpha = 0.12f), RoundedCornerShape(6.dp))
-            .padding(horizontal = 6.dp, vertical = 3.dp),
+            .background(color.copy(alpha = 0.12f), RoundedCornerShape(Dim.d6))
+            .padding(horizontal = Dim.d6, vertical = Dim.d3),
     )
 }
 

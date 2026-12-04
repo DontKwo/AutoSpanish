@@ -27,7 +27,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
+import com.autospanish.app.ui.theme.Dim
 import com.autospanish.app.data.WordEntity
 import com.autospanish.app.ui.AppViewModel
 import com.autospanish.app.ui.components.WordDetailMenu
@@ -82,7 +82,7 @@ fun LearnScreen(viewModel: AppViewModel, source: String, onBack: () -> Unit) {
         topBar = {
             TopAppBar(
                 title = { Text(sourceTitle(source, lists)) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, null) } },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") } },
             )
         },
     ) { padding ->
@@ -92,7 +92,7 @@ fun LearnScreen(viewModel: AppViewModel, source: String, onBack: () -> Unit) {
         }
         if (words.isEmpty()) {
             Column(modifier = Modifier.fillMaxSize().padding(padding), verticalArrangement = Arrangement.Center) {
-                Text("Nothing to learn here yet.", modifier = Modifier.fillMaxWidth().padding(24.dp))
+                Text("Nothing to learn here yet.", modifier = Modifier.fillMaxWidth().padding(Dim.d24))
             }
             return@Scaffold
         }
@@ -100,16 +100,16 @@ fun LearnScreen(viewModel: AppViewModel, source: String, onBack: () -> Unit) {
         val currentIdx = queue.firstOrNull()
         if (currentIdx == null) {
             Column(
-                modifier = Modifier.fillMaxSize().padding(padding).padding(24.dp),
+                modifier = Modifier.fillMaxSize().padding(padding).padding(Dim.d24),
                 verticalArrangement = Arrangement.Center,
             ) {
                 Text("Session complete", style = MaterialTheme.typography.titleLarge)
                 Text(
                     "$correctCount / $totalCount correct",
                     style = MaterialTheme.typography.bodyLarge,
-                    modifier = Modifier.padding(top = 8.dp),
+                    modifier = Modifier.padding(top = Dim.d8),
                 )
-                Button(onClick = onBack, modifier = Modifier.padding(top = 16.dp)) { Text("Done") }
+                Button(onClick = onBack, modifier = Modifier.padding(top = Dim.d16)) { Text("Done") }
             }
             return@Scaffold
         }
@@ -163,7 +163,7 @@ fun LearnScreen(viewModel: AppViewModel, source: String, onBack: () -> Unit) {
             typedAnswer = ""
         }
 
-        Column(modifier = Modifier.fillMaxSize().padding(padding).padding(20.dp)) {
+        Column(modifier = Modifier.fillMaxSize().padding(padding).padding(Dim.d20)) {
             val remaining = queue.size + pool.size
             LinearProgressIndicator(
                 progress = { 1f - remaining.toFloat() / words.size },
@@ -173,14 +173,14 @@ fun LearnScreen(viewModel: AppViewModel, source: String, onBack: () -> Unit) {
                 if (format == QuizStage.MULTIPLE_CHOICE) "Multiple choice" else "Type the translation",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 12.dp),
+                modifier = Modifier.padding(top = Dim.d12),
             )
             Text(
                 text = if (spanishFirst && word.article != null) "${word.article} $prompt" else prompt,
                 style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.padding(vertical = 16.dp),
+                modifier = Modifier.padding(vertical = Dim.d16),
             )
-            WordDetailMenu(word, modifier = Modifier.padding(bottom = 8.dp))
+            WordDetailMenu(word, modifier = Modifier.padding(bottom = Dim.d8))
 
             if (feedback == null) {
                 if (format == QuizStage.MULTIPLE_CHOICE) {
@@ -191,7 +191,7 @@ fun LearnScreen(viewModel: AppViewModel, source: String, onBack: () -> Unit) {
                                 feedback = if (correct) "Correct" else "Incorrect. Correct answer: $expectedAnswer"
                                 pendingCorrect = correct
                             },
-                            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                            modifier = Modifier.fillMaxWidth().padding(vertical = Dim.d4),
                         ) { Text(option) }
                     }
                 } else {
@@ -207,7 +207,7 @@ fun LearnScreen(viewModel: AppViewModel, source: String, onBack: () -> Unit) {
                             feedback = if (correct) "Correct" else "Incorrect. Correct answer: $expectedAnswer"
                             pendingCorrect = correct
                         },
-                        modifier = Modifier.padding(top = 12.dp),
+                        modifier = Modifier.padding(top = Dim.d12),
                         enabled = typedAnswer.isNotBlank(),
                     ) { Text("Submit") }
                 }
@@ -216,10 +216,10 @@ fun LearnScreen(viewModel: AppViewModel, source: String, onBack: () -> Unit) {
             feedback?.let {
                 Text(
                     text = it,
-                    modifier = Modifier.padding(top = 12.dp),
+                    modifier = Modifier.padding(top = Dim.d12),
                     color = if (pendingCorrect) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(top = 12.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Dim.d12), modifier = Modifier.padding(top = Dim.d12)) {
                     // Allow manual override for valid alternate translations.
                     if (!pendingCorrect && format == QuizStage.TYPED) {
                         OutlinedButton(onClick = {
