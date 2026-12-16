@@ -1,11 +1,13 @@
 package com.autospanish.app.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -28,10 +30,13 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
+import com.autospanish.app.ui.theme.Dim
+import com.autospanish.app.ui.theme.Sizes
 import com.autospanish.app.data.WordEntity
 import com.autospanish.app.ui.AppViewModel
 import com.autospanish.app.ui.components.ConfirmDialog
@@ -41,7 +46,7 @@ import com.autospanish.app.ui.components.WordCard
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SearchScreen(viewModel: AppViewModel, onBack: () -> Unit) {
-    var query by remember { mutableStateOf("") }
+    var query by rememberSaveable { mutableStateOf("") }
     val lists by viewModel.lists.collectAsState()
     val spanishFirst by viewModel.spanishFirst.collectAsState()
     val results by remember(query) {
@@ -64,7 +69,7 @@ fun SearchScreen(viewModel: AppViewModel, onBack: () -> Unit) {
             if (selectionMode) {
                 TopAppBar(
                     title = { Text("${selectedIds.size} selected") },
-                    navigationIcon = { IconButton(onClick = ::exitSelectionMode) { Icon(Icons.Filled.Close, null) } },
+                    navigationIcon = { IconButton(onClick = ::exitSelectionMode) { Icon(Icons.Filled.Close, contentDescription = "Exit selection") } },
                     actions = {
                         IconButton(
                             onClick = {
@@ -99,7 +104,7 @@ fun SearchScreen(viewModel: AppViewModel, onBack: () -> Unit) {
                             },
                         )
                     },
-                    navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, null) } },
+                    navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") } },
                     actions = {
                         if (results.isNotEmpty()) {
                             IconButton(onClick = { selectionMode = true }) { Icon(Icons.Filled.Checklist, contentDescription = "Select") }
@@ -109,25 +114,26 @@ fun SearchScreen(viewModel: AppViewModel, onBack: () -> Unit) {
             }
         },
     ) { padding ->
-        if (results.isEmpty()) {
-            Column(
-                modifier = Modifier.fillMaxSize().padding(padding).padding(24.dp),
-                verticalArrangement = Arrangement.Center,
-            ) {
-                Text(
-                    if (query.isBlank()) "Start typing to search your words" else "No words match \"$query\"",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.fillMaxWidth(),
-                    textAlign = TextAlign.Center,
-                )
-            }
-        } else {
-            LazyColumn(
-                modifier = Modifier.fillMaxSize().padding(padding),
-                contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
+        Box(modifier = Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
+            if (results.isEmpty()) {
+                Column(
+                    modifier = Modifier.widthIn(max = Sizes.contentMaxWidth).fillMaxSize().padding(Dim.d24),
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    Text(
+                        if (query.isBlank()) "Start typing to search your words" else "No words match \"$query\"",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.fillMaxWidth(),
+                        textAlign = TextAlign.Center,
+                    )
+                }
+            } else {
+                LazyColumn(
+                    modifier = Modifier.widthIn(max = Sizes.contentMaxWidth).fillMaxSize(),
+                    contentPadding = PaddingValues(Dim.d16),
+                    verticalArrangement = Arrangement.spacedBy(Dim.d10),
+                ) {
                 items(results, key = { it.id }) { word ->
                     WordCard(
                         word = word,
@@ -144,6 +150,7 @@ fun SearchScreen(viewModel: AppViewModel, onBack: () -> Unit) {
                     )
                 }
             }
+        }
         }
     }
 

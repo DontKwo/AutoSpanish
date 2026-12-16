@@ -10,8 +10,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -21,6 +24,7 @@ import com.autospanish.app.data.Gender
 import com.autospanish.app.data.ListWordCrossRef
 import com.autospanish.app.data.PartOfSpeech
 import com.autospanish.app.data.Repository
+import com.autospanish.app.data.StarterVocabularySeeder
 import com.autospanish.app.data.WordEntity
 import com.autospanish.app.data.WordListEntity
 import com.autospanish.app.export.BackupManager
@@ -28,8 +32,11 @@ import com.autospanish.app.grammar.AssetDictionaries
 import com.autospanish.app.settings.SettingsDataStore
 import com.autospanish.app.translate.MlKitTranslateService
 import com.autospanish.app.translate.WordGenerationPipeline
+import com.autospanish.app.ui.screens.AddWordScreen
 import com.autospanish.app.ui.screens.FlashcardStudyScreen
 import com.autospanish.app.ui.screens.HomeScreen
+import com.autospanish.app.ui.screens.LearnScreen
+import com.autospanish.app.ui.screens.ListDetailScreen
 import com.autospanish.app.ui.theme.AutoSpanishTheme
 import java.io.File
 import kotlinx.coroutines.runBlocking
@@ -42,7 +49,7 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** Renders Compose screens via Robolectric Native Graphics and writes PNG screenshots. */
+/** Renders Compose screens via Robolectric Native Graphics and verifies phone layout bounds. */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [33], qualifiers = "w411dp-h891dp-420dpi", application = Application::class)
@@ -53,6 +60,7 @@ class ComposeScreenshotTest {
 
     private lateinit var database: AppDatabase
     private lateinit var viewModel: AppViewModel
+    private var travelListId: Long = GLOBAL_LIST_ID
 
     @Before
     fun setUp() {
@@ -60,14 +68,16 @@ class ComposeScreenshotTest {
         database = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java)
             .allowMainThreadQueries()
             .build()
+        val settingsDataStore = SettingsDataStore(context)
         val wordDao = database.wordDao()
         val listDao = database.listDao()
 
         runBlocking {
+            settingsDataStore.setStarterPackSeeded(false)
+            StarterVocabularySeeder.seedIfNeeded(database, settingsDataStore)
             val now = System.currentTimeMillis()
-            listDao.insert(WordListEntity(id = GLOBAL_LIST_ID, name = "All Words", isGlobal = true, sortOrder = 0))
-            val travelListId = listDao.insert(WordListEntity(name = "Travel Essentials", sortOrder = 1))
-            val verbsListId = listDao.insert(WordListEntity(name = "Daily Verbs", sortOrder = 2))
+            travelListId = listDao.insert(WordListEntity(name = "Travel Essentials", sortOrder = 2))
+            val verbsListId = listDao.insert(WordListEntity(name = "Daily Verbs", sortOrder = 3))
 
             val sampleWords = listOf(
                 WordEntity(
@@ -122,8 +132,7 @@ class ComposeScreenshotTest {
 
         val pipeline = WordGenerationPipeline(AssetDictionaries.getInstance(context), MlKitTranslateService())
         val repository = Repository(wordDao, listDao, pipeline)
-        val backupManager = BackupManager(wordDao, listDao)
-        val settingsDataStore = SettingsDataStore(context)
+        val backupManager = BackupManager(database)
         viewModel = AppViewModel(repository, backupManager, settingsDataStore, MlKitTranslateService())
     }
 
@@ -163,7 +172,7 @@ class ComposeScreenshotTest {
     }
 
     @Test
-    fun captureHomeScreen() {
+    fun captureHomeDark() {
         var hostView: View? = null
         composeRule.setContent {
             hostView = LocalView.current
@@ -182,14 +191,15 @@ class ComposeScreenshotTest {
             }
         }
         composeRule.waitUntil(timeoutMillis = 10_000L) {
-            composeRule.onAllNodesWithText("Travel Essentials").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithText("Travel Essentials").fetchSemanticsNodes().isNotEmpty() &&
+                composeRule.onAllNodesWithText("2 words").fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.waitForIdle()
-        saveViewScreenshot(hostView, "01_main.png")
+        saveViewScreenshot(hostView, "01_home_dark.png")
     }
 
     @Test
-    fun captureStudyScreen() {
+    fun captureCardDark() {
         var hostView: View? = null
         composeRule.setContent {
             hostView = LocalView.current
@@ -197,18 +207,146 @@ class ComposeScreenshotTest {
                 Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
                     FlashcardStudyScreen(
                         viewModel = viewModel,
-                        source = "list_$GLOBAL_LIST_ID",
+                        source = "list_$travelListId",
                         onBack = {},
                     )
                 }
             }
         }
         composeRule.waitUntil(timeoutMillis = 10_000L) {
-            composeRule.onAllNodesWithText("la madrugada", substring = true).fetchSemanticsNodes().isNotEmpty() ||
-                composeRule.onAllNodesWithText("el equipaje", substring = true).fetchSemanticsNodes().isNotEmpty() ||
-                composeRule.onAllNodesWithText("madrugar", substring = true).fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithText("Tap to see the answer").fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithText("Tap to see the answer").performClick()
+        composeRule.waitUntil(timeoutMillis = 10_000L) {
+            composeRule.onAllNodesWithText("Again").fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.waitForIdle()
-        saveViewScreenshot(hostView, "02_study.png")
+        saveViewScreenshot(hostView, "02_card_dark.png")
+    }
+
+    @Test
+    fun captureListDark() {
+        var hostView: View? = null
+        composeRule.setContent {
+            hostView = LocalView.current
+            AutoSpanishTheme(darkModeOverride = 2) {
+                Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
+                    ListDetailScreen(
+                        viewModel = viewModel,
+                        listId = travelListId,
+                        onBack = {},
+                        onAddWord = {},
+                        onOcrCapture = {},
+                        onExport = {},
+                        onStudy = {},
+                        onLearn = {},
+                    )
+                }
+            }
+        }
+        composeRule.waitUntil(timeoutMillis = 10_000L) {
+            composeRule.onAllNodesWithText("madrugada", substring = true).fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.waitForIdle()
+        saveViewScreenshot(hostView, "03_list_dark.png")
+    }
+
+    @Test
+    fun captureAddLight() {
+        var hostView: View? = null
+        composeRule.setContent {
+            hostView = LocalView.current
+            AutoSpanishTheme(darkModeOverride = 1) {
+                Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
+                    AddWordScreen(
+                        viewModel = viewModel,
+                        initialTargetListId = travelListId,
+                        onBack = {},
+                        onOcrCapture = {},
+                    )
+                }
+            }
+        }
+        composeRule.waitUntil(timeoutMillis = 10_000L) {
+            composeRule.onAllNodesWithText("Translate & Add").fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.waitForIdle()
+        saveViewScreenshot(hostView, "04_add_light.png")
+    }
+
+    @Test
+    fun captureLearnLight() {
+        var hostView: View? = null
+        composeRule.setContent {
+            hostView = LocalView.current
+            AutoSpanishTheme(darkModeOverride = 1) {
+                Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
+                    LearnScreen(
+                        viewModel = viewModel,
+                        source = "list_$travelListId",
+                        onBack = {},
+                    )
+                }
+            }
+        }
+        composeRule.waitUntil(timeoutMillis = 10_000L) {
+            composeRule.onAllNodesWithText("Multiple choice").fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.waitForIdle()
+        saveViewScreenshot(hostView, "05_learn_light.png")
+    }
+
+    @Test
+    fun captureHomeLight() {
+        var hostView: View? = null
+        composeRule.setContent {
+            hostView = LocalView.current
+            AutoSpanishTheme(darkModeOverride = 1) {
+                Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
+                    HomeScreen(
+                        viewModel = viewModel,
+                        onOpenList = {},
+                        onOpenSearch = {},
+                        onOpenSettings = {},
+                        onQuickAdd = {},
+                        onStudySmart = {},
+                        onLearnSmart = {},
+                    )
+                }
+            }
+        }
+        composeRule.waitUntil(timeoutMillis = 10_000L) {
+            composeRule.onAllNodesWithText("Travel Essentials").fetchSemanticsNodes().isNotEmpty() &&
+                composeRule.onAllNodesWithText("2 words").fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.waitForIdle()
+        saveViewScreenshot(hostView, "06_home_light.png")
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h640dp-xhdpi")
+    fun flashcardRatingsFitAt360dp() {
+        composeRule.setContent {
+            AutoSpanishTheme(darkModeOverride = 1) {
+                Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
+                    FlashcardStudyScreen(
+                        viewModel = viewModel,
+                        source = "list_$travelListId",
+                        onBack = {},
+                    )
+                }
+            }
+        }
+        composeRule.waitUntil(timeoutMillis = 10_000L) {
+            composeRule.onAllNodesWithText("Tap to see the answer").fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithText("Tap to see the answer").performClick()
+        composeRule.waitUntil(timeoutMillis = 10_000L) {
+            composeRule.onAllNodesWithText("Again").fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithText("Again").assertIsDisplayed()
+        composeRule.onNodeWithText("Hard").assertIsDisplayed()
+        composeRule.onNodeWithText("Good").assertIsDisplayed()
+        composeRule.onNodeWithText("Easy").assertIsDisplayed()
     }
 }

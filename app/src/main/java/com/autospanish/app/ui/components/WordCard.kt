@@ -29,7 +29,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
+import com.autospanish.app.ui.theme.Dim
+import com.autospanish.app.ui.theme.Sizes
 import com.autospanish.app.data.PartOfSpeech
 import com.autospanish.app.data.WordEntity
 import com.autospanish.app.grammar.GenderHeuristic
@@ -55,17 +56,17 @@ fun WordCard(
 
     Card(
         modifier = if (selectionMode) modifier.fillMaxWidth().clickable { onToggleSelect() } else modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        shape = RoundedCornerShape(Sizes.cardRadius),
+        elevation = CardDefaults.cardElevation(defaultElevation = Dim.d2),
     ) {
-        Column(modifier = Modifier.padding(14.dp)) {
+        Column(modifier = Modifier.padding(Dim.d14)) {
             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                 if (selectionMode) {
                     Checkbox(checked = selected, onCheckedChange = { onToggleSelect() })
                 } else {
                     PosBadge(word.partOfSpeech)
                 }
-                androidx.compose.foundation.layout.Spacer(Modifier.width(8.dp))
+                androidx.compose.foundation.layout.Spacer(Modifier.width(Dim.d8))
                 Column(Modifier.weight(1f)) {
                     val primary = if (spanishFirst) spanishHeadline(word) else word.englishMeanings.joinToString("; ")
                     val secondary = if (spanishFirst) word.englishMeanings.joinToString("; ") else spanishHeadline(word)
@@ -143,8 +144,8 @@ internal fun WordFlagsAndInfoPanel(word: WordEntity, expandedInfo: WordInfoKind?
     val autoFlags = buildAutoFlags(word)
     if (autoFlags.isNotEmpty() || word.timesTried > 0 || word.isDueForReview || word.isLeech) {
         Row(
-            modifier = Modifier.padding(top = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            modifier = Modifier.padding(top = Dim.d8),
+            horizontalArrangement = Arrangement.spacedBy(Dim.d6),
         ) {
             if (word.timesTried > 0) MasteryChip(word.masteryPercent)
             if (word.isDueForReview) FlagChip("Review due", false)
@@ -156,10 +157,10 @@ internal fun WordFlagsAndInfoPanel(word: WordEntity, expandedInfo: WordInfoKind?
     expandedInfo?.let { kind ->
         Column(
             modifier = Modifier
-                .padding(top = 10.dp)
+                .padding(top = Dim.d10)
                 .fillMaxWidth()
-                .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(10.dp))
-                .padding(10.dp)
+                .background(MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.shapes.small)
+                .padding(Dim.d10)
                 .clickable { onDismissInfo() },
         ) {
             Text(text = infoText(word, kind), style = MaterialTheme.typography.bodyMedium)
@@ -183,44 +184,48 @@ internal fun PosBadge(pos: PartOfSpeech) {
     }
     Text(
         text = label,
-        style = MaterialTheme.typography.labelSmall,
-        color = MaterialTheme.colorScheme.primary,
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onPrimaryContainer,
         modifier = Modifier
             .wrapContentWidth()
-            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f), RoundedCornerShape(6.dp))
-            .padding(horizontal = 6.dp, vertical = 3.dp),
+            .background(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.shapes.extraSmall)
+            .padding(horizontal = Dim.d6, vertical = Dim.d3),
     )
 }
 
 @Composable
 private fun MasteryChip(percent: Int) {
-    val color = when {
-        percent >= 80 -> MaterialTheme.colorScheme.tertiary
-        percent >= 50 -> MaterialTheme.colorScheme.secondary
-        else -> MaterialTheme.colorScheme.error
+    val (bgColor, fgColor) = when {
+        percent >= 80 -> MaterialTheme.colorScheme.tertiaryContainer to MaterialTheme.colorScheme.onTertiaryContainer
+        percent >= 50 -> MaterialTheme.colorScheme.secondaryContainer to MaterialTheme.colorScheme.onSecondaryContainer
+        else -> MaterialTheme.colorScheme.errorContainer to MaterialTheme.colorScheme.onErrorContainer
     }
     Text(
         text = "$percent% mastered",
-        style = MaterialTheme.typography.labelSmall,
-        color = color,
+        style = MaterialTheme.typography.labelMedium,
+        color = fgColor,
         fontWeight = FontWeight.Medium,
         modifier = Modifier
-            .background(color.copy(alpha = 0.12f), RoundedCornerShape(6.dp))
-            .padding(horizontal = 6.dp, vertical = 3.dp),
+            .background(bgColor, MaterialTheme.shapes.extraSmall)
+            .padding(horizontal = Dim.d6, vertical = Dim.d3),
     )
 }
 
 @Composable
 private fun FlagChip(text: String, warning: Boolean) {
-    val color = if (warning) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.secondary
+    val (bgColor, fgColor) = if (warning) {
+        MaterialTheme.colorScheme.errorContainer to MaterialTheme.colorScheme.onErrorContainer
+    } else {
+        MaterialTheme.colorScheme.secondaryContainer to MaterialTheme.colorScheme.onSecondaryContainer
+    }
     Text(
         text = text,
-        style = MaterialTheme.typography.labelSmall,
-        color = color,
+        style = MaterialTheme.typography.labelMedium,
+        color = fgColor,
         fontWeight = FontWeight.Medium,
         modifier = Modifier
-            .background(color.copy(alpha = 0.12f), RoundedCornerShape(6.dp))
-            .padding(horizontal = 6.dp, vertical = 3.dp),
+            .background(bgColor, MaterialTheme.shapes.extraSmall)
+            .padding(horizontal = Dim.d6, vertical = Dim.d3),
     )
 }
 

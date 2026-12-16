@@ -12,10 +12,24 @@ Build, test, lint, and package AutoSpanish from source across Windows, macOS, an
 
 ### Windows
 
+First-time toolchain setup:
+
 ```powershell
-$env:JAVA_HOME = "$PWD\.toolchain\jdk-17.0.20.1+1"
-.\gradlew.bat test
-.\gradlew.bat assembleDebug
+$R = (Get-Location).Path; $T = "$R\.toolchain"
+New-Item -ItemType Directory -Force "$T\sdk\licenses" | Out-Null
+Invoke-WebRequest "https://api.adoptium.net/v3/binary/latest/17/ga/windows/x64/jdk/hotspot/normal/eclipse" -OutFile "$T\jdk17.zip"
+Expand-Archive "$T\jdk17.zip" -DestinationPath $T; Remove-Item "$T\jdk17.zip"
+Set-Content "$T\sdk\licenses\android-sdk-license" -Encoding ascii -Value "`n8933bad161af4178b1185d1a37fbf41ea5269c55`nd56f5187479451eabf01fb78af6dfcb131a6481e`n24333f8a63b6825ea9c5514f83c2829b004d1fee"
+Set-Content "$R\local.properties" -Encoding ascii -Value ("sdk.dir=" + ("$T\sdk" -replace '\\','/'))
+```
+
+Without a local toolchain, open a PR and let CI build it.
+
+```powershell
+$env:JAVA_HOME = (Get-ChildItem .toolchain -Directory -Filter "jdk-17*" | Select-Object -First 1).FullName
+$env:PATH = "$env:JAVA_HOME\bin;$env:PATH"
+.\gradlew.bat testFullDebugUnitTest testFossDebugUnitTest --console=plain
+.\gradlew.bat assembleFullDebug assembleFossDebug
 ```
 
 ---
@@ -51,8 +65,8 @@ Signed release builds require environment variables `ANDROID_KEYSTORE_PATH`, `AN
 ## Verification & Strict Linting
 
 ```bash
-./gradlew test
-uv run --no-project python ../ai-dev-tools/scripts/claudemd_linter.py . --level strict --full
+./gradlew testFullDebugUnitTest testFossDebugUnitTest --console=plain
+uv run --no-project python ../ai-dev-tools/scripts/ai_linter.py . --level strict --full
 uv run --no-project python ../ai-dev-tools/scripts/link_checker.py .
 ```
 

@@ -18,7 +18,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
+import com.autospanish.app.ui.theme.Dim
 
 @Composable
 fun PickerDialog(
@@ -44,17 +44,17 @@ fun PickerDialog(
                         value = query,
                         onValueChange = { query = it },
                         label = { Text("Search") },
-                        modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                        modifier = Modifier.fillMaxWidth().padding(bottom = Dim.d8),
                         singleLine = true,
                     )
                 }
-                LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = 280.dp)) {
+                LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = Dim.d280)) {
                     items(filtered) { (id, name) ->
                         Text(
                             text = name,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(vertical = 10.dp)
+                                .padding(vertical = Dim.d10)
                                 .clickable { onPick(id) },
                         )
                     }
@@ -63,7 +63,7 @@ fun PickerDialog(
                     value = newName,
                     onValueChange = { newName = it },
                     label = { Text("Or create new") },
-                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                    modifier = Modifier.fillMaxWidth().padding(top = Dim.d8),
                 )
             }
         },

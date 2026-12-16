@@ -64,7 +64,7 @@ interface WordDao {
     @Query("SELECT wordId FROM list_word_cross_ref WHERE listId = :listId")
     suspend fun getWordIdsForListOnce(listId: Long): List<Long>
 
-    @Query("SELECT COUNT(*) FROM list_word_cross_ref WHERE listId = :listId")
+    @Query("SELECT COUNT(*) FROM list_word_cross_ref INNER JOIN words ON words.id = list_word_cross_ref.wordId WHERE list_word_cross_ref.listId = :listId")
     fun countForList(listId: Long): Flow<Int>
 
     @Query("SELECT * FROM words")
@@ -72,6 +72,27 @@ interface WordDao {
 
     @Query("SELECT * FROM list_word_cross_ref")
     suspend fun getAllListCrossRefsOnce(): List<ListWordCrossRef>
+
+    @Query("DELETE FROM list_word_cross_ref WHERE wordId = :wordId")
+    suspend fun deleteCrossRefsForWord(wordId: Long)
+
+    @Query("DELETE FROM list_word_cross_ref WHERE listId = :listId")
+    suspend fun deleteCrossRefsForList(listId: Long)
+
+    @Query("DELETE FROM list_word_cross_ref WHERE wordId NOT IN (SELECT id FROM words)")
+    suspend fun deleteOrphanCrossRefs()
+
+    @Query("SELECT listId FROM list_word_cross_ref WHERE wordId = :wordId")
+    suspend fun getListIdsForWordOnce(wordId: Long): List<Long>
+
+    @Query("SELECT * FROM words WHERE timesTried = 0 ORDER BY dateAdded ASC LIMIT :limit")
+    fun getNewWords(limit: Int): Flow<List<WordEntity>>
+
+    @Query("SELECT COUNT(*) FROM words WHERE timesTried > 0 AND nextReviewDate > 0 AND nextReviewDate <= :currentTime")
+    fun countDue(currentTime: Long): Flow<Int>
+
+    @Query("SELECT COUNT(*) FROM words WHERE timesTried = 0")
+    fun countNew(): Flow<Int>
 
     @Query("DELETE FROM words")
     suspend fun deleteAllWords()

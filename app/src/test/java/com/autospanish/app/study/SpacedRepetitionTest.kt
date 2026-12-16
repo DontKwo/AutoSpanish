@@ -88,4 +88,17 @@ class SpacedRepetitionTest {
         val pastDue = reviewed.copy(nextReviewDate = now - 1000L)
         assertTrue(pastDue.isDueForReview)
     }
+
+    @Test
+    fun `interval and ease stay capped after 14 easy reviews`() {
+        var word = testWord()
+        var now = 1_000_000L
+        repeat(14) {
+            word = SpacedRepetition.applyReview(word, ReviewRating.EASY, now)
+            assertTrue("interval=${word.intervalDays}", word.intervalDays <= 365)
+            assertTrue("ease=${word.easeFactor}", word.easeFactor <= 3.0f)
+            now = word.nextReviewDate
+        }
+        assertEquals(365, word.intervalDays)
+    }
 }

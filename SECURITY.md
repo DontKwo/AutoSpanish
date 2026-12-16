@@ -16,6 +16,10 @@ Official Android APK packages are distributed exclusively from the primary `Dont
 
 `AutoSpanish` is provided "AS IS" under the [MIT License](LICENSE), without warranty of any kind, express or implied. Linguistic entries, dictionary glosses, camera OCR matches, and automated translations may contain inaccuracies. The author assumes zero responsibility or liability for data loss, translation errors, device changes, or damages arising from downloading, installing, or running this app. You use it entirely at your own risk and discretion.
 
+## Scope
+
+AutoSpanish reads and writes its local Room database, DataStore preferences, and user-chosen export/backup files on the device. It opens network connections only for one-time ML Kit model downloads in the standard build (Settings -> Offline translation) and for MyMemory API lookups when the user opts in to Online lookup (Settings -> Online lookup, off by default). Camera permission is requested only in the standard build when scanning printed text. Report bypasses of the offline-by-default guarantee, backup validation flaws that cause unprompted data loss, CSV/export injection, or arbitrary path/URI handling issues here.
+
 ## Reporting a Vulnerability
 
 If you discover a security issue in `DontKwo/AutoSpanish`:

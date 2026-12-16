@@ -17,7 +17,7 @@ interface MyMemoryApi {
 object MyMemoryClient {
     val api: MyMemoryApi by lazy {
         Retrofit.Builder()
-            .baseUrl("https://api.mymemory.translated.net/")
+            .baseUrl("https://api.mymemory.translated.net/") // noqa: 26
             .addConverterFactory(GsonConverterFactory.create())
             .build()
             .create(MyMemoryApi::class.java)

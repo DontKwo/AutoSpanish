@@ -23,7 +23,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
+import com.autospanish.app.ui.theme.Dim
 import com.autospanish.app.data.WordEntity
 import com.autospanish.app.data.WordListEntity
 
@@ -68,10 +68,10 @@ fun AddToListDialog(
                     value = query,
                     onValueChange = { query = it },
                     label = { Text("Search") },
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                    modifier = Modifier.fillMaxWidth().padding(vertical = Dim.d8),
                     singleLine = true,
                 )
-                LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = 320.dp)) {
+                LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = Dim.d320)) {
                     if (tabIndex == 0) {
                         items(filteredWords, key = { it.id }) { word ->
                             Row(
@@ -84,11 +84,11 @@ fun AddToListDialog(
                                             selectedWordIds + word.id
                                         }
                                     }
-                                    .padding(vertical = 6.dp),
+                                    .padding(vertical = Dim.d6),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Checkbox(checked = word.id in selectedWordIds, onCheckedChange = null)
-                                Column(Modifier.padding(start = 8.dp)) {
+                                Column(Modifier.padding(start = Dim.d8)) {
                                     Text(word.spanish.joinToString(", "))
                                     Text(word.englishMeanings.joinToString("; "))
                                 }
@@ -106,11 +106,11 @@ fun AddToListDialog(
                                             selectedListIds + list.id
                                         }
                                     }
-                                    .padding(vertical = 6.dp),
+                                    .padding(vertical = Dim.d6),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Checkbox(checked = list.id in selectedListIds, onCheckedChange = null)
-                                Text(list.name, modifier = Modifier.padding(start = 8.dp))
+                                Text(list.name, modifier = Modifier.padding(start = Dim.d8))
                             }
                         }
                     }

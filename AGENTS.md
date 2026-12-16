@@ -12,16 +12,16 @@
 *   **Audio Pipeline:**
     *   There is **no audio/pronunciation/TTS pipeline** anywhere in the application.
 *   **Test Runner:**
-    *   The project uses standard JUnit tests.
-    *   Tests can be executed via the Gradle wrapper command: `./gradlew test`
+    *   The project uses standard JUnit tests across both `full` and `foss` product flavors.
+    *   Tests can be executed via the Gradle wrapper command: `./gradlew testFullDebugUnitTest testFossDebugUnitTest`
 
 ## CLI Entry Points and Arguments
 
 As this is a standard Android application, it lacks traditional Command Line Interface (CLI) entry points for its core features.
 
 The primary command line usage is for building and testing through the Gradle wrapper (`gradlew`):
-* `./gradlew test`: Runs the JUnit test suite.
-* `./gradlew assembleRelease`: Builds the release APK when keystore environment variables are configured.
+* `./gradlew testFullDebugUnitTest testFossDebugUnitTest`: Runs the JUnit test suite across both flavors.
+* `./gradlew assembleFullRelease assembleFossRelease`: Builds signed release APKs when keystore environment variables are configured.
 
 ## Documentation & Linting Rules
 

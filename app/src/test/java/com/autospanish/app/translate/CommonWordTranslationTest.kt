@@ -4,15 +4,7 @@ import com.autospanish.app.grammar.glossVariants
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/**
- * Exercises the real on-disk dictionary against ~500 common English words and ~500 common
- * Spanish words spanning nouns, verbs, adjectives, adverbs, prepositions, pronouns, and numbers,
- * checking that dictionary lookup + [SenseResolver] land on a translation a fluent speaker (or
- * Google Translate) would give by default. Each test collects every mismatch before failing, so
- * one run shows the full picture instead of stopping at the first bad word.
- *
- * Covers common translation variations and synonyms.
- */
+/** Checks dictionary lookup plus [SenseResolver] against ~1000 common words, reporting every mismatch per test. */
 class CommonWordTranslationTest {
 
     @Test

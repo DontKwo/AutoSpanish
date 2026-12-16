@@ -9,6 +9,7 @@ import com.autospanish.app.data.TranslationDirection
 import com.autospanish.app.data.WordEntity
 import com.autospanish.app.data.WordListEntity
 import com.autospanish.app.export.BackupManager
+import com.autospanish.app.export.RestoreResult
 import com.autospanish.app.settings.SettingsDataStore
 import com.autospanish.app.study.ReviewRating
 import com.autospanish.app.translate.MlKitTranslateService
@@ -20,7 +21,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 sealed class UndoAction {
-    data class WordDeleted(val word: WordEntity) : UndoAction()
+    data class WordDeleted(val word: WordEntity, val listIds: List<Long>) : UndoAction()
     data class ListDeleted(val list: WordListEntity, val wordIds: List<Long>) : UndoAction()
 }
 
@@ -36,6 +37,7 @@ class AppViewModel(
     val darkModeOverride: StateFlow<Int> = settingsDataStore.darkModeOverride.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
     val modelsDownloaded: StateFlow<Boolean> = settingsDataStore.modelsDownloaded.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
     val spanishFirst: StateFlow<Boolean> = settingsDataStore.spanishFirst.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
+    val onlineLookupEnabled: StateFlow<Boolean> = settingsDataStore.onlineLookupEnabled.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
 
     private val _pendingUndo = MutableStateFlow<UndoAction?>(null)
     val pendingUndo: StateFlow<UndoAction?> = _pendingUndo
@@ -47,6 +49,9 @@ class AppViewModel(
     fun searchWords(query: String): Flow<List<WordEntity>> = repository.search(query)
     fun weakestWords(limit: Int = 20): Flow<List<WordEntity>> = repository.weakestWords(limit)
     fun dueWords(limit: Int = 30): Flow<List<WordEntity>> = repository.getDueWords(limit)
+    fun newWords(limit: Int = 10): Flow<List<WordEntity>> = repository.newWords(limit)
+    fun dueCount(): Flow<Int> = repository.dueCount()
+    fun newCount(): Flow<Int> = repository.newCount()
     fun wordCountForList(listId: Long): Flow<Int> = repository.wordCountForList(listId)
 
     suspend fun resolveDirection(rawInput: String): TranslationDirection? = repository.resolveDirection(rawInput)
@@ -90,8 +95,9 @@ class AppViewModel(
 
     fun deleteWordGlobally(word: WordEntity) {
         viewModelScope.launch {
+            val listIds = repository.listIdsForWord(word.id)
             repository.deleteWordGlobally(word)
-            _pendingUndo.value = UndoAction.WordDeleted(word)
+            _pendingUndo.value = UndoAction.WordDeleted(word, listIds)
         }
     }
 
@@ -121,7 +127,7 @@ class AppViewModel(
         val action = _pendingUndo.value ?: return
         viewModelScope.launch {
             when (action) {
-                is UndoAction.WordDeleted -> repository.restoreWord(action.word)
+                is UndoAction.WordDeleted -> repository.restoreWord(action.word, action.listIds)
                 is UndoAction.ListDeleted -> {
                     val newId = repository.createList(action.list.name)
                     action.wordIds.forEach { repository.linkWordToList(it, newId) }
@@ -137,6 +143,7 @@ class AppViewModel(
 
     fun setDarkModeOverride(value: Int) = viewModelScope.launch { settingsDataStore.setDarkModeOverride(value) }
     fun setSpanishFirst(value: Boolean) = viewModelScope.launch { settingsDataStore.setSpanishFirst(value) }
+    fun setOnlineLookupEnabled(value: Boolean) = viewModelScope.launch { settingsDataStore.setOnlineLookupEnabled(value) }
 
     fun downloadOfflineModels(onResult: (Boolean) -> Unit) {
         viewModelScope.launch {
@@ -147,9 +154,8 @@ class AppViewModel(
     }
 
     suspend fun exportBackup(output: java.io.OutputStream) = backupManager.exportBackup(output)
-    suspend fun restoreBackup(input: java.io.InputStream, merge: Boolean) {
+    suspend fun restoreBackup(input: java.io.InputStream, merge: Boolean): RestoreResult =
         if (merge) backupManager.restoreMerging(input) else backupManager.restoreReplacingAll(input)
-    }
 
     class Factory(
         private val repository: Repository,

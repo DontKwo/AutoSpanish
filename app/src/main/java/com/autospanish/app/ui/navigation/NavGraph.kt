@@ -16,6 +16,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.autospanish.app.DistributionInfo
 import com.autospanish.app.data.GLOBAL_LIST_ID
 import com.autospanish.app.ui.AppViewModel
 import com.autospanish.app.ui.UndoAction
@@ -91,16 +92,18 @@ fun AutoSpanishNavGraph(viewModel: AppViewModel) {
                 )
             }
 
-            composable(
-                Destinations.OCR_CAPTURE,
-                arguments = listOf(navArgument("targetListId") { type = NavType.LongType }),
-            ) { backStackEntry ->
-                val targetListId = backStackEntry.arguments?.getLong("targetListId") ?: GLOBAL_LIST_ID
-                OcrCaptureScreen(
-                    viewModel = viewModel,
-                    targetListId = targetListId,
-                    onBack = { navController.popBackStack() },
-                )
+            if (DistributionInfo.HAS_ML_KIT) {
+                composable(
+                    Destinations.OCR_CAPTURE,
+                    arguments = listOf(navArgument("targetListId") { type = NavType.LongType }),
+                ) { backStackEntry ->
+                    val targetListId = backStackEntry.arguments?.getLong("targetListId") ?: GLOBAL_LIST_ID
+                    OcrCaptureScreen(
+                        viewModel = viewModel,
+                        targetListId = targetListId,
+                        onBack = { navController.popBackStack() },
+                    )
+                }
             }
 
             composable(

@@ -9,6 +9,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,9 +17,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CameraAlt
@@ -34,6 +37,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -43,7 +47,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.dp
+import com.autospanish.app.ui.theme.Dim
+import com.autospanish.app.ui.theme.Sizes
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import com.autospanish.app.data.TranslationDirection
@@ -61,6 +66,8 @@ fun OcrCaptureScreen(
 ) {
     val context = LocalContext.current
     val online by rememberIsOnline()
+    val onlineLookupEnabled by viewModel.onlineLookupEnabled.collectAsState()
+    val canUseOnline = online && onlineLookupEnabled
 
     var photoUri by remember { mutableStateOf<Uri?>(null) }
     var bitmap by remember { mutableStateOf<Bitmap?>(null) }
@@ -100,14 +107,19 @@ fun OcrCaptureScreen(
         topBar = {
             TopAppBar(
                 title = { Text("Scan text") },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, null) } },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") } },
             )
         },
     ) { padding ->
-        Column(
-            modifier = Modifier.fillMaxSize().padding(padding).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
+        Box(modifier = Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
+            Column(
+                modifier = Modifier
+                    .widthIn(max = Sizes.contentMaxWidth)
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(Dim.d16),
+                verticalArrangement = Arrangement.spacedBy(Dim.d12),
+            ) {
             Button(
                 onClick = {
                     val hasPermission = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
@@ -122,7 +134,7 @@ fun OcrCaptureScreen(
                 },
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Icon(Icons.Filled.CameraAlt, contentDescription = null, modifier = Modifier.padding(end = 8.dp))
+                Icon(Icons.Filled.CameraAlt, contentDescription = null, modifier = Modifier.padding(end = Dim.d8))
                 Text("Take photo")
             }
 
@@ -140,18 +152,18 @@ fun OcrCaptureScreen(
                     contentDescription = null,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(180.dp)
-                        .clip(RoundedCornerShape(12.dp)),
+                        .height(Dim.d180)
+                        .clip(MaterialTheme.shapes.medium),
                 )
             }
 
             if (isProcessing) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                    CircularProgressIndicator(modifier = Modifier.size(Dim.d20), strokeWidth = Dim.d2)
                     Text(
                         "Reading text...",
                         style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.padding(start = 10.dp),
+                        modifier = Modifier.padding(start = Dim.d10),
                     )
                 }
             }
@@ -166,7 +178,7 @@ fun OcrCaptureScreen(
 
             if (candidateWords.isNotEmpty()) {
                 Text("Tap the words you want to add:", style = MaterialTheme.typography.bodyMedium)
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(Dim.d8)) {
                     items(candidateWords) { word ->
                         FilterChip(
                             selected = word in selectedWords,
@@ -177,12 +189,13 @@ fun OcrCaptureScreen(
                 }
                 Button(
                     onClick = {
-                        viewModel.addWords(selectedWords.toList(), TranslationDirection.AUTO, online, targetListId) { _, _, _ -> }
+                        viewModel.addWords(selectedWords.toList(), TranslationDirection.AUTO, canUseOnline, targetListId) { _, _, _ -> }
                         onBack()
                     },
                     enabled = selectedWords.isNotEmpty(),
                     modifier = Modifier.fillMaxWidth(),
                 ) { Text("Add ${selectedWords.size} selected") }
+            }
             }
         }
     }

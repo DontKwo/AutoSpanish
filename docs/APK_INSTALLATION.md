@@ -7,8 +7,12 @@ Install `AutoSpanish` directly on an Android phone or tablet (Android 8 through 
 ## Step 1: Download the Official APK
 
 1. Open [DontKwo/AutoSpanish Releases](https://github.com/DontKwo/AutoSpanish/releases/latest) on your phone's browser.
-2. Tap `AutoSpanish-Android.apk` to download it.
+2. Tap `AutoSpanish-Android.apk` to download it (or choose the de-Googled build below).
 3. If your browser asks *"File might be harmful. Download anyway?"*, confirm the URL shows `github.com/DontKwo/AutoSpanish` and tap **Download anyway**.
+
+## Build without Google ML Kit
+
+Download [AutoSpanish-Android-FOSS.apk](https://github.com/DontKwo/AutoSpanish/releases/latest/download/AutoSpanish-Android-FOSS.apk) (~18 MB) if you want zero Google libraries, no Play Services components, and no camera permission. It includes the full offline dictionary, Smart Review, flashcards, Learn mode, exports, and optional MyMemory lookup, without camera OCR or downloadable offline phrase models.
 
 ---
 
@@ -68,6 +72,19 @@ After `AutoSpanish` finishes installing:
 3. On Samsung Galaxy devices, turn **Auto Blocker** back **On**.
 
 ---
+
+## Verifying a Download
+
+Both `AutoSpanish-Android.apk` (standard build) and `AutoSpanish-Android-FOSS.apk` (de-Googled build with no Google ML Kit, camera OCR, or Play Services) are signed with the same release key so updates install cleanly over previous `0.1.x` releases. Each release includes a `SHA256SUMS.txt` checksum file and a matching signing certificate SHA-256 of `81:C0:CC:9A:98:F5:AA:76:DE:D9:E8:7A:EC:37:7E:EE:53:F0:DC:7A:C2:31:9C:69:6C:DD:FD:64:AD:24:7D:7D`. Add `https://github.com/DontKwo/AutoSpanish` in Obtainium to track and install signed releases directly.
+
+### Windows
+Run `Get-FileHash .\AutoSpanish-Android.apk -Algorithm SHA256` in PowerShell and compare the result with the matching line in `SHA256SUMS.txt`.
+
+### macOS
+Run `shasum -a 256 AutoSpanish-Android.apk` in Terminal and compare.
+
+### Linux
+Run `sha256sum -c SHA256SUMS.txt --ignore-missing` in the download folder.
 
 ## Safety & Authenticity Warning
 

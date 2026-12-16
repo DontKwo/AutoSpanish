@@ -42,6 +42,12 @@ class Repository(
     fun getDueWords(limit: Int = 30): Flow<List<WordEntity>> =
         wordDao.getDueWords(System.currentTimeMillis(), limit)
 
+    fun newWords(limit: Int = 10): Flow<List<WordEntity>> = wordDao.getNewWords(limit)
+
+    fun dueCount(): Flow<Int> = wordDao.countDue(System.currentTimeMillis())
+
+    fun newCount(): Flow<Int> = wordDao.countNew()
+
     fun wordCountForList(listId: Long): Flow<Int> = wordDao.countForList(listId)
 
     suspend fun resolveDirection(rawInput: String): TranslationDirection? = pipeline.resolveDirectionOrNull(rawInput)
@@ -94,12 +100,18 @@ class Repository(
     suspend fun linkWordToList(wordId: Long, listId: Long) = wordDao.insertListCrossRef(ListWordCrossRef(listId, wordId))
     suspend fun unlinkWordFromList(wordId: Long, listId: Long) = wordDao.removeFromList(listId, wordId)
 
-    suspend fun deleteWordGlobally(word: WordEntity) = wordDao.delete(word)
+    suspend fun deleteWordGlobally(word: WordEntity) {
+        wordDao.deleteCrossRefsForWord(word.id)
+        wordDao.delete(word)
+    }
     suspend fun updateWord(word: WordEntity) = wordDao.update(word)
-    suspend fun restoreWord(word: WordEntity) {
+    suspend fun restoreWord(word: WordEntity, listIds: List<Long> = emptyList()) {
         val id = wordDao.insert(word)
         linkWordToList(id, GLOBAL_LIST_ID)
+        listIds.filter { it != GLOBAL_LIST_ID }.forEach { linkWordToList(id, it) }
     }
+
+    suspend fun listIdsForWord(wordId: Long): List<Long> = wordDao.getListIdsForWordOnce(wordId)
 
     suspend fun createList(name: String): Long = listDao.insert(WordListEntity(name = name))
     suspend fun renameList(list: WordListEntity, newName: String) {
@@ -108,6 +120,7 @@ class Repository(
     }
     suspend fun deleteList(list: WordListEntity) {
         if (list.isGlobal) return
+        wordDao.deleteCrossRefsForList(list.id)
         listDao.delete(list)
     }
     suspend fun reorderLists(lists: List<WordListEntity>) {
@@ -124,8 +137,8 @@ class Repository(
     }
 
     suspend fun recordReview(word: WordEntity, rating: ReviewRating) {
-        val updated = SpacedRepetition.applyReview(word, rating)
-        wordDao.update(updated)
+        val current = wordDao.getById(word.id) ?: return
+        wordDao.update(SpacedRepetition.applyReview(current, rating))
     }
 
     suspend fun getWordIdsForList(listId: Long): List<Long> = wordDao.getWordIdsForListOnce(listId)
