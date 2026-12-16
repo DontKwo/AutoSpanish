@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
@@ -45,6 +46,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.autospanish.app.ui.theme.Dim
+import com.autospanish.app.ui.theme.Sizes
 import com.autospanish.app.data.WordListEntity
 import com.autospanish.app.ui.AppViewModel
 import com.autospanish.app.ui.components.PickerDialog
@@ -61,6 +63,8 @@ fun HomeScreen(
     onLearnSmart: () -> Unit,
 ) {
     val lists by viewModel.lists.collectAsState()
+    val dueCount by remember { viewModel.dueCount() }.collectAsState(initial = 0)
+    val newCount by remember { viewModel.newCount() }.collectAsState(initial = 0)
     var showNewListDialog by remember { mutableStateOf(false) }
 
     Scaffold(
@@ -84,12 +88,13 @@ fun HomeScreen(
             )
         },
     ) { padding ->
-        LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(Dim.d16),
-            verticalArrangement = Arrangement.spacedBy(Dim.d14),
-        ) {
-            item { SmartReviewCard(onStudySmart, onLearnSmart) }
+        Box(modifier = Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
+            LazyColumn(
+                modifier = Modifier.widthIn(max = Sizes.contentMaxWidth).fillMaxWidth().fillMaxSize(),
+                contentPadding = PaddingValues(start = Dim.d16, end = Dim.d16, top = Dim.d16, bottom = Sizes.fabClearance),
+                verticalArrangement = Arrangement.spacedBy(Dim.d14),
+            ) {
+                item { SmartReviewCard(dueCount, newCount, onStudySmart, onLearnSmart) }
 
             item {
                 SectionHeader(title = "Lists", onAddClick = { showNewListDialog = true })
@@ -113,6 +118,7 @@ fun HomeScreen(
                 }
             }
         }
+        }
     }
 
     if (showNewListDialog) {
@@ -127,7 +133,12 @@ fun HomeScreen(
 }
 
 @Composable
-private fun SmartReviewCard(onStudySmart: () -> Unit, onLearnSmart: () -> Unit) {
+private fun SmartReviewCard(due: Int, fresh: Int, onStudySmart: () -> Unit, onLearnSmart: () -> Unit) {
+    val subtitle = when {
+        due > 0 -> "$due due today"
+        fresh > 0 -> "$fresh new to learn"
+        else -> "All caught up"
+    }
     Card(
         onClick = onLearnSmart,
         modifier = Modifier.fillMaxWidth(),
@@ -150,7 +161,7 @@ private fun SmartReviewCard(onStudySmart: () -> Unit, onLearnSmart: () -> Unit) 
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
                 Text(
-                    "Focus on your weakest words",
+                    subtitle,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f),
                 )
@@ -221,7 +232,7 @@ private fun ListCard(
     onMoveUp: (() -> Unit)?,
     onMoveDown: (() -> Unit)?,
 ) {
-    val wordCount by remember(list.id) { viewModel.wordCountForList(list.id) }.collectAsState(initial = 0)
+    val wordCount by remember(list.id) { viewModel.wordCountForList(list.id) }.collectAsState(initial = null)
     var menuExpanded by remember { mutableStateOf(false) }
 
     Card(
@@ -245,11 +256,13 @@ private fun ListCard(
             }
             Column(modifier = Modifier.weight(1f)) {
                 Text(text = list.name, style = MaterialTheme.typography.bodyLarge)
-                Text(
-                    text = if (wordCount == 1) "1 word" else "$wordCount words",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                wordCount?.let { count ->
+                    Text(
+                        text = if (count == 1) "1 word" else "$count words",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
             if (onMoveUp != null || onMoveDown != null) {
                 Box {

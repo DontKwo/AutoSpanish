@@ -3,45 +3,24 @@
 The following external dictionaries and linguistic datasets are included in this project, subject to their respective licenses and provenance terms:
 
 ## 1. Kaikki.org / English Wiktionary (Spanish Headword Dictionary)
-- File: `app/src/main/assets/dictionary.json`
-- Source: [Kaikki.org Spanish Dictionary Extracts](https://kaikki.org/dictionary/Spanish/) derived from English Wiktionary.
-- License: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0) and GNU Free Documentation License (GFDL).
-- Contents: ~78,900 Spanish headwords with English glosses, parts of speech, noun genders, plural forms, gendered counterpart forms, conjugation tables, example sentences with translations, and synonyms/antonyms.
-- Transformation Steps: Wiktionary JSONL dump was parsed, filtered to single-word headwords with verified glosses, structured into canonical `DictionaryEntry` JSON models, and cross-referenced for gendered counterparts and conjugations.
 
-## 2. Irregular Verb Paradigm Reference
-- File: `app/src/main/assets/irregular_verbs.json`
-- Source: Public domain Spanish linguistic reference models (Real Academia Española / ASALE grammar paradigms).
-- License: Public Domain / Permissive Educational Reference.
-- Contents: Irregular stem-changing and irregular root verbs (present, preterite, imperfect, future) categorized by irregularity pattern (e.g. e->ie, o->ue, e->i, g-insertion, orthographic shift).
+The Spanish headword dictionary in `app/src/main/assets/dictionary.json` is derived from English Wiktionary through the Kaikki.org machine-readable extract (<https://kaikki.org/dictionary/Spanish/>), dump date not recorded. It is licensed under Creative Commons Attribution-ShareAlike 4.0 International (<https://creativecommons.org/licenses/by-sa/4.0/>) and the GNU Free Documentation License. Entries were filtered to single headwords with glosses and reshaped into the app's JSON model while keeping conjugation tables and example sentences. This file stays under CC BY-SA 4.0. The MIT License in this repository covers the code and does not relicense this data.
 
-## 3. False Cognates (False Friends) Reference
-- File: `app/src/main/assets/false_friends.json`
-- Source: Curated public domain contrastive linguistic tables (Spanish-English false cognates).
-- License: Public Domain / Permissive Educational Reference.
-- Contents: High-frequency Spanish words resembling English words with divergent meanings, annotated with English looks-like terms, actual meanings, and disambiguation notes.
+## 2. Core Function Words Supplement
 
-## 4. Ser vs. Estar Adjective Semantic Shifts
-- File: `app/src/main/assets/ser_estar_adjectives.json`
-- Source: Spanish descriptive grammar reference paradigms (RAE *Nueva gramática de la lengua española*).
-- License: Public Domain / Permissive Educational Reference.
-- Contents: Adjectives whose semantic interpretation changes depending on copular verb selection (*ser* = inherent/essential quality vs. *estar* = resultant/transitory state).
+The starter function-word supplement in `app/src/main/assets/core_words.json` is original work written for AutoSpanish under the MIT License.
 
-## 5. Verbal Prepositional Regimen
-- File: `app/src/main/assets/preposition_pairings.json`
-- Source: Public reference grammar on Spanish verbal government (*régimen verbal preposicional*).
-- License: Public Domain / Permissive Educational Reference.
-- Contents: Spanish verbs requiring bound prepositions (*soñar con*, *pensar en*, *depender de*, etc.) with idiomatic English translations.
+## 3. Linguistic Reference Tables
 
-## 6. Regional Lexical Variants
-- File: `app/src/main/assets/regional_variants.json`
-- Source: Pan-hispanic dialectology reference lists.
-- License: Public Domain / Permissive Educational Reference.
-- Contents: Lexical differences between common Latin American Spanish and Peninsular Spanish (Spain).
+The five supplementary reference assets are curated linguistic reference tables included under Public Domain / Permissive Educational Reference terms:
+
+- `app/src/main/assets/irregular_verbs.json`: Irregular stem-changing and irregular root verb paradigms.
+- `app/src/main/assets/false_friends.json`: High-frequency Spanish-English false cognates and disambiguation notes.
+- `app/src/main/assets/ser_estar_adjectives.json`: Adjectives whose meaning shifts between *ser* and *estar*.
+- `app/src/main/assets/preposition_pairings.json`: Verbs requiring bound prepositions.
+- `app/src/main/assets/regional_variants.json`: Lexical differences between Latin American and Peninsular Spanish.
 
 ## Related Documentation
 
 - [Project Overview](README.md)
 - [MIT License](LICENSE)
-- [User Guide](docs/USER_GUIDE.md)
-- [Security Policy](SECURITY.md)

@@ -45,16 +45,33 @@ class AssetDictionaries private constructor(context: Context) {
         }
     }
 
+    /** Times the dictionary assets were parsed; a test asserts it stays at 1. */
+    @Volatile internal var dictionaryParseCount: Int = 0
+
+    private val dictionaryEntries: List<DictionaryEntry> by lazy {
+        val type = object : TypeToken<List<DictionaryEntry>>() {}.type
+        val base: List<DictionaryEntry> = load("dictionary.json", type)
+        val core: List<DictionaryEntry> = load("core_words.json", type)
+        val known = base.mapTo(HashSet()) { it.spanish.lowercase() }
+        dictionaryParseCount += 1
+        base + core.filter { it.spanish.lowercase() !in known }
+    }
+
+    /** Builds every index; call from a background thread at app start. */
+    fun warmUp(): Unit {
+        dictionaryBySpanish.size
+        dictionaryByEnglish.size
+        resolveSpanish("warmup")
+    }
+
     val dictionaryBySpanish: Map<String, DictionaryEntry> by lazy {
-        val list: List<DictionaryEntry> = load("dictionary.json", object : TypeToken<List<DictionaryEntry>>() {}.type)
-        list.associateBy { it.spanish.lowercase() }
+        dictionaryEntries.associateBy { it.spanish.lowercase() }
     }
 
     /** Map of lowercase unaccented headwords to entries for accent-insensitive search. */
     val dictionaryByUnaccentedSpanish: Map<String, DictionaryEntry> by lazy {
-        val list: List<DictionaryEntry> = load("dictionary.json", object : TypeToken<List<DictionaryEntry>>() {}.type)
         val map = mutableMapOf<String, DictionaryEntry>()
-        for (entry in list) {
+        for (entry in dictionaryEntries) {
             map.putIfAbsent(stripAccents(entry.spanish.lowercase()), entry)
         }
         map
@@ -62,9 +79,8 @@ class AssetDictionaries private constructor(context: Context) {
 
     /** Feminine/masculine/plural inflected spellings the source only recorded as a field on the base entry. */
     private val dictionaryByInflectedForm: Map<String, DictionaryEntry> by lazy {
-        val list: List<DictionaryEntry> = load("dictionary.json", object : TypeToken<List<DictionaryEntry>>() {}.type)
         val map = mutableMapOf<String, DictionaryEntry>()
-        for (entry in list) {
+        for (entry in dictionaryEntries) {
             entry.feminineForm?.let { map.putIfAbsent(it.lowercase(), entry) }
             entry.masculineForm?.let { map.putIfAbsent(it.lowercase(), entry) }
             entry.pluralForm?.let { map.putIfAbsent(it.lowercase(), entry) }
@@ -74,9 +90,8 @@ class AssetDictionaries private constructor(context: Context) {
 
     /** Map of lowercase unaccented inflected forms to entries for accent-insensitive search. */
     private val dictionaryByUnaccentedInflected: Map<String, DictionaryEntry> by lazy {
-        val list: List<DictionaryEntry> = load("dictionary.json", object : TypeToken<List<DictionaryEntry>>() {}.type)
         val map = mutableMapOf<String, DictionaryEntry>()
-        for (entry in list) {
+        for (entry in dictionaryEntries) {
             entry.feminineForm?.let { map.putIfAbsent(stripAccents(it.lowercase()), entry) }
             entry.masculineForm?.let { map.putIfAbsent(stripAccents(it.lowercase()), entry) }
             entry.pluralForm?.let { map.putIfAbsent(stripAccents(it.lowercase()), entry) }
@@ -108,9 +123,8 @@ class AssetDictionaries private constructor(context: Context) {
     }
 
     val dictionaryByEnglish: Map<String, List<DictionaryEntry>> by lazy {
-        val list: List<DictionaryEntry> = load("dictionary.json", object : TypeToken<List<DictionaryEntry>>() {}.type)
         val map = mutableMapOf<String, MutableList<DictionaryEntry>>()
-        for (entry in list) {
+        for (entry in dictionaryEntries) {
             for (meaning in entry.english) {
                 for (key in glossVariants(meaning)) {
                     map.getOrPut(key) { mutableListOf() }.add(entry)

@@ -22,11 +22,12 @@ class AutoSpanishApp : Application() {
     val mlKitTranslateService by lazy { MlKitTranslateService() }
     val pipeline by lazy { WordGenerationPipeline(dictionaries, mlKitTranslateService) }
     val repository by lazy { Repository(database.wordDao(), database.listDao(), pipeline) }
-    val backupManager by lazy { BackupManager(database.wordDao(), database.listDao()) }
+    val backupManager by lazy { BackupManager(database) }
     val settingsDataStore by lazy { SettingsDataStore(this) }
 
     override fun onCreate() {
         super.onCreate()
+        Thread({ dictionaries.warmUp() }, "dictionary-warmup").start()
         appScope.launch(Dispatchers.IO) {
             StarterVocabularySeeder.seedIfNeeded(database, settingsDataStore)
         }

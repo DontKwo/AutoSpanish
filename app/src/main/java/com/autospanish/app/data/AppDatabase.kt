@@ -18,7 +18,7 @@ import kotlinx.coroutines.launch
         ListWordCrossRef::class,
     ],
     version = 4,
-    exportSchema = false,
+    exportSchema = true,
 )
 @TypeConverters(Converters::class)
 abstract class AppDatabase : RoomDatabase() {
@@ -46,7 +46,6 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     "autospanish.db",
                 ).addMigrations(MIGRATION_3_4)
-                    .fallbackToDestructiveMigration()
                     .addCallback(object : RoomDatabase.Callback() {
                         override fun onCreate(db: SupportSQLiteDatabase) {
                             super.onCreate(db)

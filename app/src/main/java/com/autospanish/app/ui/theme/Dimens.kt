@@ -23,3 +23,11 @@ object Dim {
     val d280 = 280.dp
     val d320 = 320.dp
 }
+
+/** Layout bounds and fixed component sizes across screens. */
+object Sizes {
+    val contentMaxWidth = 640.dp
+    val narrowScreen = 400.dp
+    val cardRadius = 16.dp
+    val fabClearance = 88.dp
+}

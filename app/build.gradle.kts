@@ -4,6 +4,10 @@ plugins {
     id("com.google.devtools.ksp")
 }
 
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
+}
+
 android {
     namespace = "com.autospanish.app"
     compileSdk = 34
@@ -38,6 +42,20 @@ android {
             }
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            ndk {
+                abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+            }
+        }
+    }
+
+    flavorDimensions += "distribution"
+    productFlavors {
+        create("full") {
+            dimension = "distribution"
+        }
+        create("foss") {
+            dimension = "distribution"
+            versionNameSuffix = "-foss"
         }
     }
 
@@ -89,14 +107,14 @@ dependencies {
     implementation("androidx.room:room-ktx:2.6.1")
     ksp("androidx.room:room-compiler:2.6.1")
 
-    implementation("androidx.datastore:datastore-preferences:1.0.0")
+    implementation("androidx.datastore:datastore-preferences:1.1.1")
 
     implementation("com.google.code.gson:gson:2.10.1")
 
-    implementation("com.google.mlkit:translate:17.0.2")
-    implementation("com.google.mlkit:language-id:17.0.6")
-    implementation("com.google.mlkit:text-recognition:16.0.0")
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.7.3")
+    "fullImplementation"("com.google.mlkit:translate:17.0.2")
+    "fullImplementation"("com.google.mlkit:language-id:17.0.6")
+    "fullImplementation"("com.google.mlkit:text-recognition:16.0.0")
+    "fullImplementation"("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.7.3")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3")
 
     implementation("com.squareup.retrofit2:retrofit:2.9.0")
@@ -118,5 +136,12 @@ android {
         unitTests {
             isIncludeAndroidResources = true
         }
+    }
+}
+
+tasks.withType<Test>().configureEach {
+    maxHeapSize = "2048m"
+    if (!project.hasProperty("screenshots")) {
+        exclude("**/ComposeScreenshotTest*")
     }
 }

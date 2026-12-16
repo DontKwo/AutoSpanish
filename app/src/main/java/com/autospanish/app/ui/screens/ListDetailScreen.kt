@@ -1,12 +1,14 @@
 package com.autospanish.app.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -14,7 +16,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
 import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.MoreVert
@@ -39,9 +40,14 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
+import com.autospanish.app.DistributionInfo
 import com.autospanish.app.ui.theme.Dim
+import com.autospanish.app.ui.theme.Sizes
 import com.autospanish.app.data.SortMode
 import com.autospanish.app.data.WordEntity
 import com.autospanish.app.ui.AppViewModel
@@ -68,9 +74,9 @@ fun ListDetailScreen(
     val list = lists.find { it.id == listId }
     val rawWords by remember(listId) { viewModel.wordsForList(listId) }.collectAsState(initial = emptyList())
 
-    var sortMode by remember { mutableStateOf(SortMode.RECENT) }
+    var sortMode by rememberSaveable(listId) { mutableStateOf(SortMode.RECENT) }
     val words = remember(rawWords, sortMode) { sortWords(rawWords, sortMode) }
-    var filterQuery by remember(listId) { mutableStateOf("") }
+    var filterQuery by rememberSaveable(listId) { mutableStateOf("") }
     val displayedWords = remember(words, filterQuery) {
         if (filterQuery.isBlank()) {
             words
@@ -134,7 +140,7 @@ fun ListDetailScreen(
                 )
             } else {
                 TopAppBar(
-                    title = { Text(list?.name ?: "") },
+                    title = { Text(list?.name ?: "", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") } },
                     actions = {
                         IconButton(onClick = { sortMenuExpanded = true }) { Icon(Icons.AutoMirrored.Filled.Sort, contentDescription = "Sort") }
@@ -145,12 +151,14 @@ fun ListDetailScreen(
                             DropdownMenuItem(text = { Text("A-Z (Spanish)") }, onClick = { sortMode = SortMode.ALPHABETICAL_ES; sortMenuExpanded = false })
                             DropdownMenuItem(text = { Text("A-Z (English)") }, onClick = { sortMode = SortMode.ALPHABETICAL_EN; sortMenuExpanded = false })
                         }
-                        IconButton(onClick = onOcrCapture) { Icon(Icons.Filled.CameraAlt, contentDescription = "Scan text") }
                         IconButton(onClick = onAddWord) { Icon(Icons.Filled.Add, contentDescription = "Add word") }
                         IconButton(onClick = { menuExpanded = true }) { Icon(Icons.Filled.MoreVert, contentDescription = "More") }
                         DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
                             if (words.isNotEmpty()) {
                                 DropdownMenuItem(text = { Text("Select words") }, onClick = { selectionMode = true; menuExpanded = false })
+                            }
+                            if (DistributionInfo.HAS_ML_KIT) {
+                                DropdownMenuItem(text = { Text("Scan text with camera") }, onClick = { onOcrCapture(); menuExpanded = false })
                             }
                             if (list?.isGlobal == false) {
                                 DropdownMenuItem(text = { Text("Rename list") }, onClick = { showRenameDialog = true; menuExpanded = false })
@@ -169,7 +177,8 @@ fun ListDetailScreen(
             }
         },
     ) { padding ->
-        Column(modifier = Modifier.fillMaxSize().padding(padding)) {
+        Box(modifier = Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
+            Column(modifier = Modifier.widthIn(max = Sizes.contentMaxWidth).fillMaxSize()) {
             if (words.isNotEmpty()) {
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(Dim.d16),
@@ -215,7 +224,7 @@ fun ListDetailScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Text(
-                        "Tap + to add one, or use the camera to scan text.",
+                        if (DistributionInfo.HAS_ML_KIT) "Tap + to add one, or use the camera to scan text." else "Tap + to add one.",
                         modifier = Modifier.fillMaxWidth().padding(horizontal = Dim.d24).padding(top = Dim.d4),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -258,6 +267,7 @@ fun ListDetailScreen(
                         )
                     }
                 }
+            }
             }
         }
     }

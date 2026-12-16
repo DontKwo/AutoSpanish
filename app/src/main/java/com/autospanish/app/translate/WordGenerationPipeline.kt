@@ -41,7 +41,9 @@ class WordGenerationPipeline(
     suspend fun generate(rawInput: String, direction: TranslationDirection, allowOnline: Boolean): TranslationOutcome {
         val trimmed = rawInput.trim()
         if (trimmed.isEmpty()) return TranslationOutcome.Failed
-        return if (trimmed.contains(" ")) {
+        val lower = trimmed.lowercase()
+        val knownPhrase = dictionaries.dictionaryBySpanish.containsKey(lower) || dictionaries.dictionaryByEnglish.containsKey(lower)
+        return if (trimmed.contains(" ") && !knownPhrase) {
             generatePhrase(trimmed, direction, allowOnline)
         } else {
             generateWord(trimmed, direction, allowOnline)

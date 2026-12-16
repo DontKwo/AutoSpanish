@@ -13,6 +13,8 @@ on:
 
 permissions:
   contents: write
+  id-token: write
+  attestations: write
 
 jobs:
   lint-and-test:
@@ -51,7 +53,7 @@ jobs:
       - name: Setup Gradle and Run Unit Tests
         run: |
           chmod +x ./gradlew
-          ./gradlew testDebugUnitTest --tests "com.autospanish.app.data.*" --tests "com.autospanish.app.grammar.*" --tests "com.autospanish.app.study.*" --tests "com.autospanish.app.translate.*" --console=plain
+          ./gradlew testFullDebugUnitTest testFossDebugUnitTest --console=plain
 
       - name: Compute Next SemVer Release Version
         id: ver
@@ -107,55 +109,164 @@ jobs:
           txt = re.sub(r'versionName\s*=\s*"[^"]*"', f'versionName = "{ver}"', txt)
           gf.write_text(txt, encoding="utf-8")
 
-      - name: Build Signed Release APK and Verify Certificate
+      - name: Build Release APKs and Verify Certificates
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          if [ -z "$ANDROID_KEYSTORE_BASE64" ]; then
-            echo "Missing ANDROID_KEYSTORE_BASE64 secret" >&2
-            exit 1
-          fi
-          KEYSTORE_TMP="$(mktemp /tmp/autospanish-ks-XXXXXX.jks)"
-          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$KEYSTORE_TMP"
-          export ANDROID_KEYSTORE_PATH="$KEYSTORE_TMP"
           chmod +x ./gradlew
-          ./gradlew assembleRelease --console=plain
-          rm -f "$KEYSTORE_TMP"
-          APK_PATH="app/build/outputs/apk/release/app-release.apk"
-          APKSIGNER="$(ls -d "${ANDROID_HOME:-/usr/local/lib/android/sdk}"/build-tools/*/apksigner | sort -V | tail -n 1)"
-          CERT_INFO=$("$APKSIGNER" verify --print-certs "$APK_PATH")
-          echo "$CERT_INFO"
-          if echo "$CERT_INFO" | grep -q "CN=Android Debug"; then
-            echo "ERROR: APK is signed with debug certificate" >&2
+          SIGNED=0
+          KEYSTORE_TMP=""
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            KEYSTORE_TMP="$(mktemp /tmp/autospanish-ks-XXXXXX.jks)"
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$KEYSTORE_TMP"
+            export ANDROID_KEYSTORE_PATH="$KEYSTORE_TMP"
+            SIGNED=1
+          elif [ "${GITHUB_REF#refs/tags/}" != "$GITHUB_REF" ]; then
+            echo "Missing ANDROID_KEYSTORE_BASE64 secret on a tag build" >&2
             exit 1
           fi
-          if ! echo "$CERT_INFO" | grep -q "CN=AutoSpanish"; then
-            echo "ERROR: APK missing CN=AutoSpanish certificate" >&2
-            exit 1
-          fi
+          ./gradlew assembleFullRelease assembleFossRelease --console=plain
+          if [ -n "$KEYSTORE_TMP" ]; then rm -f "$KEYSTORE_TMP"; fi
           mkdir -p release-assets
-          cp "$APK_PATH" release-assets/AutoSpanish-Android.apk
+          if [ "$SIGNED" = "1" ]; then
+            FULL_APK="app/build/outputs/apk/full/release/app-full-release.apk"
+            FOSS_APK="app/build/outputs/apk/foss/release/app-foss-release.apk"
+            APKSIGNER="$(ls -d "${ANDROID_HOME:-/usr/local/lib/android/sdk}"/build-tools/*/apksigner | sort -V | tail -n 1)"
+            for APK in "$FULL_APK" "$FOSS_APK"; do
+              CERT_INFO=$("$APKSIGNER" verify --print-certs "$APK")
+              echo "$CERT_INFO"
+              if echo "$CERT_INFO" | grep -q "CN=Android Debug"; then echo "ERROR: debug certificate" >&2; exit 1; fi
+              if ! echo "$CERT_INFO" | grep -qi "81c0cc9a98f5aa76ded9e87aec377eee53f0dc7ac2319c696cddfd64ad247d7d"; then
+                echo "ERROR: signing certificate is not the AutoSpanish release key" >&2; exit 1
+              fi
+            done
+            cp "$FULL_APK" release-assets/AutoSpanish-Android.apk
+            cp "$FOSS_APK" release-assets/AutoSpanish-Android-FOSS.apk
+          else
+            cp app/build/outputs/apk/full/release/app-full-release-unsigned.apk release-assets/AutoSpanish-Android-unsigned.apk
+            cp app/build/outputs/apk/foss/release/app-foss-release-unsigned.apk release-assets/AutoSpanish-Android-FOSS-unsigned.apk
+          fi
+          FULL_FILE="$(ls release-assets/AutoSpanish-Android*.apk | grep -v FOSS)"
+          FOSS_FILE="$(ls release-assets/AutoSpanish-Android-FOSS*.apk)"
+          FULL_SIZE=$(stat -c %s "$FULL_FILE")
+          FOSS_SIZE=$(stat -c %s "$FOSS_FILE")
+          echo "Full APK bytes: $FULL_SIZE | FOSS APK bytes: $FOSS_SIZE"
+          if [ "$FULL_SIZE" -gt 73400320 ]; then echo "ERROR: Full APK exceeds 70 MB" >&2; exit 1; fi
+          if [ "$FOSS_SIZE" -gt 31457280 ]; then echo "ERROR: FOSS APK exceeds 30 MB" >&2; exit 1; fi
+          if unzip -l "$FOSS_FILE" | awk '{print $4}' | grep -E '^(lib/|.*(transport-backend-cct|play-services|mlkit))' | grep -qv 'libdatastore_shared_counter\.so$'; then
+            echo "ERROR: FOSS APK contains unexpected native libs or Play services components" >&2
+            exit 1
+          fi
 
-      - name: Upload Android APK Artifact
+      - name: Upload Android APK Artifacts
         uses: actions/upload-artifact@v4
         with:
           name: android-package
-          path: release-assets/AutoSpanish-Android.apk
+          path: release-assets/*.apk
+
+  emulator-smoke:
+    name: Emulator smoke test (API ${{ matrix.api-level }})
+    needs: lint-and-test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        api-level: [26, 34]
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+      - name: Setup Java JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: "temurin"
+          java-version: "17"
+      - name: Build debug APK
+        run: |
+          chmod +x ./gradlew
+          ./gradlew assembleFossDebug --console=plain
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Launch app on emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api-level }}
+          arch: x86_64
+          target: default
+          disable-animations: true
+          script: bash .github/scripts/emulator_smoke.sh
+      - name: Upload smoke evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: emulator-smoke-api${{ matrix.api-level }}
+          path: |
+            smoke_home.png
+            smoke_ui.xml
+            smoke_logcat.txt
 
   release:
     needs: [lint-and-test, build-android]
-    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
     permissions:
       contents: write
+      id-token: write
+      attestations: write
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
       - name: Download Release Artifacts
         uses: actions/download-artifact@v4
         with:
           path: artifacts
+
+      - name: Collect Release Assets
+        run: |
+          mkdir -p release-dist
+          find artifacts/android-package -type f -exec cp {} release-dist/ \;
+
+      - name: Compute SHA-256 Checksums
+        run: (cd release-dist && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt)
+
+      - name: Generate SPDX SBOM
+        uses: anchore/sbom-action@v0
+        with:
+          path: .
+          format: spdx-json
+          output-file: release-dist/AutoSpanish-sbom.spdx.json
+          upload-artifact: false
+
+      - name: Attest Build Provenance
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: "release-dist/*"
+
+      - name: Write Release Body
+        if: hashFiles('CHANGELOG.md', 'docs/CHANGELOG.md') != ''
+        run: |
+          python3 - <<'EOF'
+          import pathlib, re
+          src = next(p for p in (pathlib.Path("CHANGELOG.md"), pathlib.Path("docs/CHANGELOG.md")) if p.exists())
+          sections = re.split(r"(?m)^## ", src.read_text(encoding="utf-8"))
+          body = "## " + sections[1].strip() if len(sections) > 1 else ""
+          link = "https://github.com/DontKwo/AutoSpanish/blob/main/docs/APK_INSTALLATION.md"
+          pathlib.Path("RELEASE_BODY.md").write_text(
+              f"{body}\n\nSigned with the same key as 0.1.x; installs as an update.\nInstall steps: {link}\n",
+              encoding="utf-8",
+          )
+          EOF
+
+      - name: Empty Release Body Fallback
+        if: hashFiles('CHANGELOG.md', 'docs/CHANGELOG.md') == ''
+        run: touch RELEASE_BODY.md
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
@@ -165,8 +276,8 @@ jobs:
           prerelease: false
           make_latest: "true"
           generate_release_notes: true
-          files: |
-            artifacts/android-package/AutoSpanish-Android.apk
+          body_path: RELEASE_BODY.md
+          files: release-dist/*
 
   update-screenshots:
     name: Refresh Out-of-Sync Screenshots
@@ -199,7 +310,7 @@ jobs:
       - name: Render and Sync Compose Screenshots
         run: |
           chmod +x ./gradlew
-          ./gradlew testDebugUnitTest --tests "com.autospanish.app.ui.ComposeScreenshotTest" --console=plain
+          ./gradlew testFullDebugUnitTest -Pscreenshots --tests "com.autospanish.app.ui.ComposeScreenshotTest" --console=plain
           uv run --no-project --with pillow python "${{ runner.temp }}/_aitools/scripts/capture_screenshots.py" --sync-dir app/build/screenshots assets/screenshots --threshold 2.0
           if [ -n "$(git status --porcelain assets/screenshots)" ]; then
             git config user.name "github-actions[bot]"

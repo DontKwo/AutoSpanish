@@ -9,6 +9,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,9 +17,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CameraAlt
@@ -34,6 +37,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -44,6 +48,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import com.autospanish.app.ui.theme.Dim
+import com.autospanish.app.ui.theme.Sizes
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import com.autospanish.app.data.TranslationDirection
@@ -61,6 +66,8 @@ fun OcrCaptureScreen(
 ) {
     val context = LocalContext.current
     val online by rememberIsOnline()
+    val onlineLookupEnabled by viewModel.onlineLookupEnabled.collectAsState()
+    val canUseOnline = online && onlineLookupEnabled
 
     var photoUri by remember { mutableStateOf<Uri?>(null) }
     var bitmap by remember { mutableStateOf<Bitmap?>(null) }
@@ -104,10 +111,15 @@ fun OcrCaptureScreen(
             )
         },
     ) { padding ->
-        Column(
-            modifier = Modifier.fillMaxSize().padding(padding).padding(Dim.d16),
-            verticalArrangement = Arrangement.spacedBy(Dim.d12),
-        ) {
+        Box(modifier = Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
+            Column(
+                modifier = Modifier
+                    .widthIn(max = Sizes.contentMaxWidth)
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(Dim.d16),
+                verticalArrangement = Arrangement.spacedBy(Dim.d12),
+            ) {
             Button(
                 onClick = {
                     val hasPermission = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
@@ -141,7 +153,7 @@ fun OcrCaptureScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(Dim.d180)
-                        .clip(RoundedCornerShape(Dim.d12)),
+                        .clip(MaterialTheme.shapes.medium),
                 )
             }
 
@@ -177,12 +189,13 @@ fun OcrCaptureScreen(
                 }
                 Button(
                     onClick = {
-                        viewModel.addWords(selectedWords.toList(), TranslationDirection.AUTO, online, targetListId) { _, _, _ -> }
+                        viewModel.addWords(selectedWords.toList(), TranslationDirection.AUTO, canUseOnline, targetListId) { _, _, _ -> }
                         onBack()
                     },
                     enabled = selectedWords.isNotEmpty(),
                     modifier = Modifier.fillMaxWidth(),
                 ) { Text("Add ${selectedWords.size} selected") }
+            }
             }
         }
     }

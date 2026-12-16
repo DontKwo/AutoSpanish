@@ -9,8 +9,8 @@ import kotlinx.coroutines.flow.combine
 
 fun resolveWordSource(viewModel: AppViewModel, source: String): Flow<List<WordEntity>> = when {
     source == "due" -> viewModel.dueWords()
-    source == "smart" -> viewModel.dueWords().combine(viewModel.weakestWords()) { due, weakest ->
-        (due + weakest).distinctBy { it.id }
+    source == "smart" -> combine(viewModel.dueWords(), viewModel.weakestWords(), viewModel.newWords()) { due, weakest, fresh ->
+        (due + weakest + fresh).distinctBy { it.id }
     }
     source.startsWith("list_") -> viewModel.wordsForList(source.removePrefix("list_").toLong())
     else -> viewModel.wordsForList(source.toLongOrNull() ?: 1L)

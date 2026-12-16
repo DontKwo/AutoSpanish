@@ -11,6 +11,8 @@ enum class ReviewRating(val quality: Int) {
 
 object SpacedRepetition {
     private const val ONE_DAY_MS = 86_400_000L
+    private const val MAX_INTERVAL_DAYS = 365
+    private const val MAX_EASE = 3.0f
 
     fun applyReview(
         word: WordEntity,
@@ -40,12 +42,12 @@ object SpacedRepetition {
                     else -> word.easeFactor
                 }
                 val calculated = (word.intervalDays * factor).toInt()
-                maxOf(word.intervalDays + 1, calculated)
+                maxOf(word.intervalDays + 1, calculated).coerceAtMost(MAX_INTERVAL_DAYS)
             }
         }
 
         val delta = 0.1f - (5 - q) * (0.08f + (5 - q) * 0.02f)
-        val newEase = maxOf(1.3f, word.easeFactor + delta)
+        val newEase = (word.easeFactor + delta).coerceIn(1.3f, MAX_EASE)
         val newNextReviewDate = nowMs + (newIntervalDays.toLong() * ONE_DAY_MS)
 
         return word.copy(
