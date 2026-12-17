@@ -192,7 +192,8 @@ object GrammarEnricher {
     ): List<String> {
         val results = mutableSetOf<String>()
         for (meaning in englishMeanings) {
-            val candidates = dictionaries.dictionaryByEnglish[meaning.lowercase()] ?: continue
+            val candidates = dictionaries.findByEnglish(meaning)
+            if (candidates.isEmpty()) continue
             for (candidate in candidates) {
                 if (candidate.pos == pos.name && !candidate.spanish.equals(spanish, ignoreCase = true)) {
                     results.add(candidate.spanish)

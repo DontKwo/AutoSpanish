@@ -156,7 +156,7 @@ jobs:
           echo "Full APK bytes: $FULL_SIZE | FOSS APK bytes: $FOSS_SIZE"
           if [ "$FULL_SIZE" -gt 73400320 ]; then echo "ERROR: Full APK exceeds 70 MB" >&2; exit 1; fi
           if [ "$FOSS_SIZE" -gt 31457280 ]; then echo "ERROR: FOSS APK exceeds 30 MB" >&2; exit 1; fi
-          if unzip -l "$FOSS_FILE" | awk '{print $4}' | grep -E '^(lib/|.*(transport-backend-cct|play-services|mlkit))' | grep -qv 'libdatastore_shared_counter\.so$'; then
+          if unzip -l "$FOSS_FILE" | awk '{print $4}' | grep -E '^(lib/|.*(transport-backend-cct|play-services|mlkit))' | grep -qvE '(libdatastore_shared_counter|libandroidx\.graphics\.path)\.so$'; then
             echo "ERROR: FOSS APK contains unexpected native libs or Play services components" >&2
             exit 1
           fi
@@ -184,10 +184,19 @@ jobs:
         with:
           distribution: "temurin"
           java-version: "17"
-      - name: Build debug APK
+      - name: Build shrunk FOSS APK for smoke test
         run: |
           chmod +x ./gradlew
-          ./gradlew assembleFossDebug --console=plain
+          ./gradlew assembleFossRelease -PsmokeX86_64 --console=plain
+          mkdir -p "${{ runner.temp }}/smoke-key"
+          keytool -genkeypair -v -keystore "${{ runner.temp }}/smoke-key/debug.keystore" \
+            -storepass android -alias androiddebugkey -keypass android \
+            -keyalg RSA -keysize 2048 -validity 365 -dname "CN=SmokeTest,O=AutoSpanish,C=US"
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -n1)"
+          "$APKSIGNER" sign --ks "${{ runner.temp }}/smoke-key/debug.keystore" \
+            --ks-pass pass:android --key-pass pass:android \
+            --out app/build/outputs/apk/foss/release/smoke-release.apk \
+            app/build/outputs/apk/foss/release/app-foss-release-unsigned.apk
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -200,16 +209,18 @@ jobs:
           arch: x86_64
           target: default
           disable-animations: true
-          script: bash .github/scripts/emulator_smoke.sh
+          script: bash .github/scripts/emulator_smoke.sh app/build/outputs/apk/foss/release/smoke-release.apk
       - name: Upload smoke evidence
         if: always()
         uses: actions/upload-artifact@v7
         with:
           name: emulator-smoke-api${{ matrix.api-level }}
+          if-no-files-found: warn
           path: |
             smoke_home.png
-            smoke_ui.xml
+            smoke_*.xml
             smoke_logcat.txt
+            smoke_demo.mp4
 
   release:
     needs: [lint-and-test, build-android]

@@ -11,7 +11,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.MoreVert
+import com.autospanish.app.audio.rememberSpanishSpeaker
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
@@ -28,7 +30,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import com.autospanish.app.R
 import com.autospanish.app.ui.theme.Dim
 import com.autospanish.app.ui.theme.Sizes
 import com.autospanish.app.data.PartOfSpeech
@@ -53,6 +57,7 @@ fun WordCard(
     var menuExpanded by remember(word.id) { mutableStateOf(false) }
     var expandedInfo by remember(word.id) { mutableStateOf<WordInfoKind?>(null) }
     var showEditDialog by remember(word.id) { mutableStateOf(false) }
+    val speak = rememberSpanishSpeaker()
 
     Card(
         modifier = if (selectionMode) modifier.fillMaxWidth().clickable { onToggleSelect() } else modifier.fillMaxWidth(),
@@ -81,18 +86,24 @@ fun WordCard(
                     )
                 }
                 if (!selectionMode) {
+                    val primarySpanish = word.spanish.firstOrNull().orEmpty()
+                    if (primarySpanish.isNotEmpty()) {
+                        IconButton(onClick = { speak(primarySpanish) }) {
+                            Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = stringResource(R.string.word_speak))
+                        }
+                    }
                     IconButton(onClick = { menuExpanded = true }) {
-                        Icon(Icons.Filled.MoreVert, contentDescription = "More options")
+                        Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.action_more_options))
                     }
                     DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
                         infoMenuItems(word) { kind -> expandedInfo = kind; menuExpanded = false }
-                        DropdownMenuItem(text = { Text("Add to list") }, onClick = { onAddToList(); menuExpanded = false })
+                        DropdownMenuItem(text = { Text(stringResource(R.string.add_word_pick_list)) }, onClick = { onAddToList(); menuExpanded = false })
                         if (onRemoveFromHere != null) {
-                            DropdownMenuItem(text = { Text("Remove from here") }, onClick = { onRemoveFromHere(); menuExpanded = false })
+                            DropdownMenuItem(text = { Text(stringResource(R.string.list_remove_from_here)) }, onClick = { onRemoveFromHere(); menuExpanded = false })
                         }
-                        DropdownMenuItem(text = { Text("Edit") }, onClick = { showEditDialog = true; menuExpanded = false })
+                        DropdownMenuItem(text = { Text(stringResource(R.string.action_edit)) }, onClick = { showEditDialog = true; menuExpanded = false })
                         DropdownMenuItem(
-                            text = { Text("Delete") },
+                            text = { Text(stringResource(R.string.action_delete)) },
                             onClick = { onDeleteGlobally(); menuExpanded = false },
                         )
                     }
@@ -119,22 +130,22 @@ fun WordCard(
 @Composable
 internal fun infoMenuItems(word: WordEntity, onPick: (WordInfoKind) -> Unit) {
     if (word.plural != null) {
-        DropdownMenuItem(text = { Text("Show plural") }, onClick = { onPick(WordInfoKind.PLURAL) })
+        DropdownMenuItem(text = { Text(stringResource(R.string.word_show_plural)) }, onClick = { onPick(WordInfoKind.PLURAL) })
     }
     if (word.conjugations.isNotEmpty()) {
-        DropdownMenuItem(text = { Text("Show conjugations") }, onClick = { onPick(WordInfoKind.CONJUGATIONS) })
+        DropdownMenuItem(text = { Text(stringResource(R.string.word_show_conjugations)) }, onClick = { onPick(WordInfoKind.CONJUGATIONS) })
     }
     if (word.synonyms.isNotEmpty()) {
-        DropdownMenuItem(text = { Text("Show synonyms") }, onClick = { onPick(WordInfoKind.SYNONYMS) })
+        DropdownMenuItem(text = { Text(stringResource(R.string.word_show_synonyms)) }, onClick = { onPick(WordInfoKind.SYNONYMS) })
     }
     if (word.regionalNote != null) {
-        DropdownMenuItem(text = { Text("Show regional variant") }, onClick = { onPick(WordInfoKind.REGIONAL) })
+        DropdownMenuItem(text = { Text(stringResource(R.string.word_show_regional)) }, onClick = { onPick(WordInfoKind.REGIONAL) })
     }
     if (word.prepositionPairing != null) {
-        DropdownMenuItem(text = { Text("Show preposition pairing") }, onClick = { onPick(WordInfoKind.PREPOSITION) })
+        DropdownMenuItem(text = { Text(stringResource(R.string.word_show_preposition)) }, onClick = { onPick(WordInfoKind.PREPOSITION) })
     }
     if (word.exampleSentences.isNotEmpty()) {
-        DropdownMenuItem(text = { Text("Show example sentence") }, onClick = { onPick(WordInfoKind.EXAMPLE) })
+        DropdownMenuItem(text = { Text(stringResource(R.string.word_show_example)) }, onClick = { onPick(WordInfoKind.EXAMPLE) })
     }
 }
 
@@ -148,8 +159,8 @@ internal fun WordFlagsAndInfoPanel(word: WordEntity, expandedInfo: WordInfoKind?
             horizontalArrangement = Arrangement.spacedBy(Dim.d6),
         ) {
             if (word.timesTried > 0) MasteryChip(word.masteryPercent)
-            if (word.isDueForReview) FlagChip("Review due", false)
-            if (word.isLeech) FlagChip("Needs practice", true)
+            if (word.isDueForReview) FlagChip(stringResource(R.string.word_flag_review_due), false)
+            if (word.isLeech) FlagChip(stringResource(R.string.word_flag_needs_practice), true)
             autoFlags.forEach { flag -> FlagChip(flag.first, flag.second) }
         }
     }
@@ -175,13 +186,15 @@ private fun spanishHeadline(word: WordEntity): String {
 
 @Composable
 internal fun PosBadge(pos: PartOfSpeech) {
-    val label = when (pos) {
-        PartOfSpeech.NOUN -> "noun/sustantivo"
-        PartOfSpeech.VERB -> "verb/verbo"
-        PartOfSpeech.ADJECTIVE -> "adjective/adjetivo"
-        PartOfSpeech.ADVERB -> "adverb/adverbio"
-        PartOfSpeech.OTHER -> "phrase/frase"
-    }
+    val label = stringResource(
+        when (pos) {
+            PartOfSpeech.NOUN -> R.string.pos_noun
+            PartOfSpeech.VERB -> R.string.pos_verb
+            PartOfSpeech.ADJECTIVE -> R.string.pos_adjective
+            PartOfSpeech.ADVERB -> R.string.pos_adverb
+            PartOfSpeech.OTHER -> R.string.pos_other
+        },
+    )
     Text(
         text = label,
         style = MaterialTheme.typography.labelMedium,
@@ -201,7 +214,7 @@ private fun MasteryChip(percent: Int) {
         else -> MaterialTheme.colorScheme.errorContainer to MaterialTheme.colorScheme.onErrorContainer
     }
     Text(
-        text = "$percent% mastered",
+        text = stringResource(R.string.word_mastery_percent, percent),
         style = MaterialTheme.typography.labelMedium,
         color = fgColor,
         fontWeight = FontWeight.Medium,
@@ -229,25 +242,28 @@ private fun FlagChip(text: String, warning: Boolean) {
     )
 }
 
+@Composable
 private fun buildAutoFlags(word: WordEntity): List<Pair<String, Boolean>> {
     val flags = mutableListOf<Pair<String, Boolean>>()
-    if (word.irregularityType != null) flags.add("Irregular: ${word.irregularityType}" to false)
-    if (word.isReflexive) flags.add("Reflexive" to false)
+    if (word.irregularityType != null) flags.add(stringResource(R.string.word_flag_irregular, word.irregularityType) to false)
+    if (word.isReflexive) flags.add(stringResource(R.string.word_flag_reflexive) to false)
     if (word.serEstarHint != null) flags.add(word.serEstarHint to false)
-    if (word.falseFriendWarning != null) flags.add("False friend" to true)
-    if (word.counterpartForm != null) flags.add("Also: ${word.counterpartForm}" to false)
+    if (word.falseFriendWarning != null) flags.add(stringResource(R.string.word_flag_false_friend) to true)
+    if (word.counterpartForm != null) flags.add(stringResource(R.string.word_flag_also, word.counterpartForm) to false)
     return flags
 }
 
+@Composable
 private fun infoText(word: WordEntity, kind: WordInfoKind): String = when (kind) {
     WordInfoKind.PLURAL -> {
         val pluralArticle = word.article?.let { GenderHeuristic.toPlural(it) }
-        if (pluralArticle != null) "Plural: $pluralArticle ${word.plural}" else "Plural: ${word.plural}"
+        val formatted = if (pluralArticle != null) "$pluralArticle ${word.plural}" else word.plural.orEmpty()
+        stringResource(R.string.word_plural_prefix, formatted)
     }
     WordInfoKind.CONJUGATIONS -> word.conjugations.entries.joinToString("\n\n") { (tense, forms) ->
         "${tense.replaceFirstChar { it.uppercase() }}: ${forms.joinToString(", ")}"
     }
-    WordInfoKind.SYNONYMS -> "Synonyms: ${word.synonyms.joinToString(", ")}"
+    WordInfoKind.SYNONYMS -> stringResource(R.string.word_synonyms_prefix, word.synonyms.joinToString(", "))
     WordInfoKind.REGIONAL -> word.regionalNote ?: ""
     WordInfoKind.PREPOSITION -> word.prepositionPairing ?: ""
     WordInfoKind.EXAMPLE -> word.exampleSentences.joinToString("\n")

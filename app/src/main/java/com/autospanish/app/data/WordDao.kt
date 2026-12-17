@@ -91,6 +91,9 @@ interface WordDao {
     @Query("SELECT COUNT(*) FROM words WHERE timesTried > 0 AND nextReviewDate > 0 AND nextReviewDate <= :currentTime")
     fun countDue(currentTime: Long): Flow<Int>
 
+    @Query("SELECT COUNT(*) FROM words WHERE timesTried > 0 AND nextReviewDate > 0 AND nextReviewDate <= :currentTime")
+    suspend fun countDueOnce(currentTime: Long): Int
+
     @Query("SELECT COUNT(*) FROM words WHERE timesTried = 0")
     fun countNew(): Flow<Int>
 

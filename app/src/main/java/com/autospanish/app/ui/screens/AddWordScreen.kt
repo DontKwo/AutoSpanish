@@ -32,9 +32,9 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -50,7 +50,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import com.autospanish.app.DistributionInfo
+import com.autospanish.app.R
 import com.autospanish.app.ui.theme.Dim
 import com.autospanish.app.ui.theme.Sizes
 import com.autospanish.app.data.TranslationDirection
@@ -88,15 +90,14 @@ fun AddWordScreen(
     var isBulkAdding by remember { mutableStateOf(false) }
 
     val lastAddResult by viewModel.lastAddResult.collectAsState()
-    val targetListName = lists.find { it.id == targetListId }?.name ?: "All Words"
+    val targetListName = lists.find { it.id == targetListId }?.name ?: stringResource(R.string.all_words_list_name)
 
     LaunchedEffect(lastAddResult) {
         lastAddResult?.let { result ->
             val message = when (result) {
-                is com.autospanish.app.data.AddWordResult.Added -> "Added \"$lastSubmittedInput\""
-                is com.autospanish.app.data.AddWordResult.AlreadyExists -> "\"$lastSubmittedInput\" already exists: linked here"
-                is com.autospanish.app.data.AddWordResult.TranslationFailed ->
-                    "Not in the offline dictionary. Check the spelling, or turn on Online lookup in Settings."
+                is com.autospanish.app.data.AddWordResult.Added -> context.getString(R.string.add_word_added, lastSubmittedInput)
+                is com.autospanish.app.data.AddWordResult.AlreadyExists -> context.getString(R.string.add_word_already_exists, lastSubmittedInput)
+                is com.autospanish.app.data.AddWordResult.TranslationFailed -> context.getString(R.string.add_word_not_found)
             }
             Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
             viewModel.clearLastAddResult()
@@ -130,11 +131,17 @@ fun AddWordScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Add word") },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") } },
+                title = { Text(stringResource(R.string.add_word_title)) },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
+                    }
+                },
                 actions = {
                     if (DistributionInfo.HAS_ML_KIT) {
-                        IconButton(onClick = onOcrCapture) { Icon(Icons.Filled.CameraAlt, contentDescription = "Scan text") }
+                        IconButton(onClick = onOcrCapture) {
+                            Icon(Icons.Filled.CameraAlt, contentDescription = stringResource(R.string.add_word_scan_text))
+                        }
                     }
                 },
             )
@@ -158,7 +165,7 @@ fun AddWordScreen(
                             modifier = Modifier.padding(end = Dim.d6),
                         )
                         Text(
-                            "Offline. Using the on-device dictionary.",
+                            stringResource(R.string.add_word_offline_hint),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -173,24 +180,24 @@ fun AddWordScreen(
                 Column(modifier = Modifier.padding(Dim.d14), verticalArrangement = Arrangement.spacedBy(Dim.d10)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            "Add to: $targetListName",
+                            stringResource(R.string.add_word_target_prefix, targetListName),
                             style = MaterialTheme.typography.bodyMedium,
                             modifier = Modifier.weight(1f),
                         )
-                        TextButton(onClick = { showTargetPicker = true }) { Text("Change") }
+                        TextButton(onClick = { showTargetPicker = true }) { Text(stringResource(R.string.action_change)) }
                     }
 
                     Row(horizontalArrangement = Arrangement.spacedBy(Dim.d8)) {
-                        DirectionOption("Auto", direction == TranslationDirection.AUTO) { direction = TranslationDirection.AUTO }
-                        DirectionOption("ES to EN", direction == TranslationDirection.ES_TO_EN) { direction = TranslationDirection.ES_TO_EN }
-                        DirectionOption("EN to ES", direction == TranslationDirection.EN_TO_ES) { direction = TranslationDirection.EN_TO_ES }
+                        DirectionOption(stringResource(R.string.direction_auto), direction == TranslationDirection.AUTO) { direction = TranslationDirection.AUTO }
+                        DirectionOption(stringResource(R.string.direction_es_to_en), direction == TranslationDirection.ES_TO_EN) { direction = TranslationDirection.ES_TO_EN }
+                        DirectionOption(stringResource(R.string.direction_en_to_es), direction == TranslationDirection.EN_TO_ES) { direction = TranslationDirection.EN_TO_ES }
                     }
                 }
             }
 
-            TabRow(selectedTabIndex = tabIndex) {
-                Tab(selected = tabIndex == 0, onClick = { tabIndex = 0 }, text = { Text("Manual") })
-                Tab(selected = tabIndex == 1, onClick = { tabIndex = 1 }, text = { Text("Paste paragraph") })
+            PrimaryTabRow(selectedTabIndex = tabIndex) {
+                Tab(selected = tabIndex == 0, onClick = { tabIndex = 0 }, text = { Text(stringResource(R.string.add_word_tab_manual)) })
+                Tab(selected = tabIndex == 1, onClick = { tabIndex = 1 }, text = { Text(stringResource(R.string.add_word_tab_paragraph)) })
             }
 
             if (tabIndex == 0) {
@@ -198,7 +205,7 @@ fun AddWordScreen(
                     OutlinedTextField(
                         value = manualInput,
                         onValueChange = { manualInput = it },
-                        label = { Text("Word, phrase, or sentence") },
+                        label = { Text(stringResource(R.string.add_word_input_label)) },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
                     )
@@ -213,10 +220,10 @@ fun AddWordScreen(
                                 strokeWidth = Dim.d2,
                                 color = MaterialTheme.colorScheme.onPrimary,
                             )
-                            Text("Translating...")
+                            Text(stringResource(R.string.add_word_translating))
                         } else {
                             Icon(Icons.AutoMirrored.Filled.Send, contentDescription = null, modifier = Modifier.padding(end = Dim.d8))
-                            Text("Translate & Add")
+                            Text(stringResource(R.string.add_word_translate_and_add))
                         }
                     }
                 }
@@ -225,7 +232,7 @@ fun AddWordScreen(
                     OutlinedTextField(
                         value = paragraphInput,
                         onValueChange = { paragraphInput = it },
-                        label = { Text("Paste a paragraph") },
+                        label = { Text(stringResource(R.string.add_word_paste_label)) },
                         modifier = Modifier.fillMaxWidth().height(Dim.d140),
                     )
                     OutlinedButton(
@@ -234,10 +241,10 @@ fun AddWordScreen(
                             selectedWords = emptySet()
                         },
                         modifier = Modifier.fillMaxWidth(),
-                    ) { Text("Extract words") }
+                    ) { Text(stringResource(R.string.add_word_extract_words)) }
 
                     if (candidateWords.isNotEmpty()) {
-                        Text("Tap the words you want to add:", style = MaterialTheme.typography.bodyMedium)
+                        Text(stringResource(R.string.add_word_tap_to_add), style = MaterialTheme.typography.bodyMedium)
                         LazyRow(horizontalArrangement = Arrangement.spacedBy(Dim.d8)) {
                             items(candidateWords) { word ->
                                 FilterChip(
@@ -257,7 +264,11 @@ fun AddWordScreen(
                                     candidateWords = emptyList()
                                     selectedWords = emptySet()
                                     paragraphInput = ""
-                                    Toast.makeText(context, "Added $added, linked $dup existing, $failed failed", Toast.LENGTH_LONG).show()
+                                    Toast.makeText(
+                                        context,
+                                        context.getString(R.string.add_word_bulk_result, added, dup, failed),
+                                        Toast.LENGTH_LONG,
+                                    ).show()
                                 }
                             },
                             enabled = selectedWords.isNotEmpty() && !isBulkAdding,
@@ -269,9 +280,9 @@ fun AddWordScreen(
                                     strokeWidth = Dim.d2,
                                     color = MaterialTheme.colorScheme.onPrimary,
                                 )
-                                Text("Adding...")
+                                Text(stringResource(R.string.add_word_adding))
                             } else {
-                                Text("Add ${selectedWords.size} selected")
+                                Text(stringResource(R.string.add_word_add_selected_count, selectedWords.size))
                             }
                         }
                     }
@@ -283,7 +294,7 @@ fun AddWordScreen(
 
     if (showTargetPicker) {
         PickerDialog(
-            title = "Add to list",
+            title = stringResource(R.string.add_word_pick_list),
             options = lists.map { it.id to it.name },
             onDismiss = { showTargetPicker = false },
             onPick = { id -> targetListId = id; showTargetPicker = false },
@@ -297,19 +308,19 @@ fun AddWordScreen(
     pendingAmbiguousWord?.let { word ->
         AlertDialog(
             onDismissRequest = { pendingAmbiguousWord = null },
-            title = { Text("Spanish or English?") },
-            text = { Text("Is \"$word\" a Spanish word or an English word?") },
+            title = { Text(stringResource(R.string.add_word_ambiguous_title)) },
+            text = { Text(stringResource(R.string.add_word_ambiguous_body, word)) },
             confirmButton = {
                 Button(onClick = {
                     viewModel.addWord(word, TranslationDirection.ES_TO_EN, canUseOnline, targetListId)
                     pendingAmbiguousWord = null
-                }) { Text("Spanish") }
+                }) { Text(stringResource(R.string.language_spanish)) }
             },
             dismissButton = {
                 TextButton(onClick = {
                     viewModel.addWord(word, TranslationDirection.EN_TO_ES, canUseOnline, targetListId)
                     pendingAmbiguousWord = null
-                }) { Text("English") }
+                }) { Text(stringResource(R.string.language_english)) }
             },
         )
     }

@@ -11,6 +11,9 @@ import com.autospanish.app.data.WordListEntity
 import com.google.gson.GsonBuilder
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
+import java.io.File
 import java.io.InputStream
 import java.io.OutputStream
 
@@ -28,9 +31,13 @@ sealed interface RestoreResult {
     data object Rejected : RestoreResult
 }
 
-class BackupManager(private val database: AppDatabase) {
+class BackupManager(
+    private val database: AppDatabase,
+    private val safetyBackupFile: File? = null,
+) {
     private val wordDao = database.wordDao()
     private val listDao = database.listDao()
+    @Volatile private var lastPreReplaceSnapshot: ByteArray? = null
     private val gson = GsonBuilder().setPrettyPrinting().create()
     private val wordDefaults: JsonObject = gson.toJsonTree(
         WordEntity(spanish = emptyList(), englishMeanings = emptyList(), partOfSpeech = PartOfSpeech.OTHER),
@@ -49,6 +56,30 @@ class BackupManager(private val database: AppDatabase) {
 
     suspend fun restoreReplacingAll(input: InputStream): RestoreResult {
         val payload = readPayload(input) ?: return RestoreResult.Rejected
+        val safetyStream = ByteArrayOutputStream()
+        exportBackup(safetyStream)
+        val safetyBytes = safetyStream.toByteArray()
+        lastPreReplaceSnapshot = safetyBytes
+        safetyBackupFile?.let { file ->
+            file.parentFile?.mkdirs()
+            file.writeBytes(safetyBytes)
+        }
+        applyReplacePayload(payload)
+        return RestoreResult.Restored(payload.words.size, payload.lists.count { !it.isGlobal })
+    }
+
+    fun hasSafetyBackup(): Boolean = lastPreReplaceSnapshot != null || (safetyBackupFile?.isFile == true)
+
+    suspend fun undoLastReplace(): RestoreResult {
+        val bytes = lastPreReplaceSnapshot ?: safetyBackupFile?.takeIf { it.isFile }?.readBytes() ?: return RestoreResult.Rejected
+        val payload = readPayload(ByteArrayInputStream(bytes)) ?: return RestoreResult.Rejected
+        applyReplacePayload(payload)
+        lastPreReplaceSnapshot = null
+        safetyBackupFile?.delete()
+        return RestoreResult.Restored(payload.words.size, payload.lists.count { !it.isGlobal })
+    }
+
+    private suspend fun applyReplacePayload(payload: BackupPayload) {
         val wordIds = payload.words.mapTo(HashSet()) { it.id }
         val listIds = payload.lists.mapTo(HashSet()) { it.id } + GLOBAL_LIST_ID
         database.withTransaction {
@@ -62,7 +93,6 @@ class BackupManager(private val database: AppDatabase) {
                 .filter { it.wordId in wordIds && it.listId in listIds }
                 .forEach { wordDao.insertListCrossRef(it) }
         }
-        return RestoreResult.Restored(payload.words.size, payload.lists.count { !it.isGlobal })
     }
 
     suspend fun restoreMerging(input: InputStream): RestoreResult {

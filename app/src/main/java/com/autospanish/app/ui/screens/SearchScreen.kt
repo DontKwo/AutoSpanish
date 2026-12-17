@@ -34,7 +34,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import com.autospanish.app.R
 import com.autospanish.app.ui.theme.Dim
 import com.autospanish.app.ui.theme.Sizes
 import com.autospanish.app.data.WordEntity
@@ -68,22 +70,25 @@ fun SearchScreen(viewModel: AppViewModel, onBack: () -> Unit) {
         topBar = {
             if (selectionMode) {
                 TopAppBar(
-                    title = { Text("${selectedIds.size} selected") },
-                    navigationIcon = { IconButton(onClick = ::exitSelectionMode) { Icon(Icons.Filled.Close, contentDescription = "Exit selection") } },
+                    title = { Text(stringResource(R.string.selected_count, selectedIds.size)) },
+                    navigationIcon = {
+                        IconButton(onClick = ::exitSelectionMode) {
+                            Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.action_exit_selection))
+                        }
+                    },
                     actions = {
                         IconButton(
                             onClick = {
                                 selectedIds = if (selectedIds.size == results.size) emptySet() else results.map { it.id }.toSet()
                             },
-                        ) { Icon(Icons.Filled.SelectAll, contentDescription = "Select all") }
+                        ) { Icon(Icons.Filled.SelectAll, contentDescription = stringResource(R.string.action_select_all)) }
                         IconButton(
                             onClick = { showBulkListPicker = true },
                             enabled = selectedIds.isNotEmpty(),
-                        ) { Icon(Icons.AutoMirrored.Filled.PlaylistAdd, contentDescription = "Add to list") }
-                        IconButton(
-                            onClick = { showBulkDeleteConfirm = true },
-                            enabled = selectedIds.isNotEmpty(),
-                        ) { Icon(Icons.Filled.Delete, contentDescription = "Delete permanently") }
+                        ) { Icon(Icons.AutoMirrored.Filled.PlaylistAdd, contentDescription = stringResource(R.string.add_word_pick_list)) }
+                        IconButton(enabled = selectedIds.isNotEmpty(), onClick = { showBulkDeleteConfirm = true }) {
+                            Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.action_delete_permanently)) // noqa: 67
+                        }
                     },
                 )
             } else {
@@ -92,22 +97,28 @@ fun SearchScreen(viewModel: AppViewModel, onBack: () -> Unit) {
                         OutlinedTextField(
                             value = query,
                             onValueChange = { query = it },
-                            placeholder = { Text("Search words...") },
+                            placeholder = { Text(stringResource(R.string.search_placeholder)) },
                             modifier = Modifier.fillMaxWidth(),
                             singleLine = true,
                             trailingIcon = {
                                 if (query.isNotEmpty()) {
                                     IconButton(onClick = { query = "" }) {
-                                        Icon(Icons.Filled.Close, contentDescription = "Clear search")
+                                        Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.search_clear))
                                     }
                                 }
                             },
                         )
                     },
-                    navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") } },
+                    navigationIcon = {
+                        IconButton(onClick = onBack) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
+                        }
+                    },
                     actions = {
                         if (results.isNotEmpty()) {
-                            IconButton(onClick = { selectionMode = true }) { Icon(Icons.Filled.Checklist, contentDescription = "Select") }
+                            IconButton(onClick = { selectionMode = true }) {
+                                Icon(Icons.Filled.Checklist, contentDescription = stringResource(R.string.action_select))
+                            }
                         }
                     },
                 )
@@ -121,7 +132,7 @@ fun SearchScreen(viewModel: AppViewModel, onBack: () -> Unit) {
                     verticalArrangement = Arrangement.Center,
                 ) {
                     Text(
-                        if (query.isBlank()) "Start typing to search your words" else "No words match \"$query\"",
+                        if (query.isBlank()) stringResource(R.string.search_empty_prompt) else stringResource(R.string.no_words_match, query),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.fillMaxWidth(),
@@ -156,7 +167,7 @@ fun SearchScreen(viewModel: AppViewModel, onBack: () -> Unit) {
 
     wordPendingListPick?.let { word ->
         PickerDialog(
-            title = "Add to list",
+            title = stringResource(R.string.add_word_pick_list),
             options = lists.map { it.id to it.name },
             onDismiss = { wordPendingListPick = null },
             onPick = { id -> viewModel.linkWordToList(word.id, id); wordPendingListPick = null },
@@ -169,7 +180,7 @@ fun SearchScreen(viewModel: AppViewModel, onBack: () -> Unit) {
 
     if (showBulkListPicker) {
         PickerDialog(
-            title = "Add ${selectedIds.size} words to list",
+            title = stringResource(R.string.add_n_words_to_list, selectedIds.size),
             options = lists.map { it.id to it.name },
             onDismiss = { showBulkListPicker = false },
             onPick = { id ->
@@ -187,8 +198,8 @@ fun SearchScreen(viewModel: AppViewModel, onBack: () -> Unit) {
 
     if (showBulkDeleteConfirm) {
         ConfirmDialog(
-            title = "Delete ${selectedIds.size} words?",
-            text = "These words will be permanently deleted from all lists. This can't be undone.",
+            title = stringResource(R.string.delete_n_words_title, selectedIds.size),
+            text = stringResource(R.string.delete_n_words_body),
             onDismiss = { showBulkDeleteConfirm = false },
             onConfirm = {
                 selectedIds.forEach { id -> results.find { it.id == id }?.let(viewModel::deleteWordGlobally) }

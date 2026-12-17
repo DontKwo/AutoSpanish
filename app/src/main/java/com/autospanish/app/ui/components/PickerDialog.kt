@@ -18,6 +18,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import com.autospanish.app.R
 import com.autospanish.app.ui.theme.Dim
 
 @Composable
@@ -43,7 +45,7 @@ fun PickerDialog(
                     OutlinedTextField(
                         value = query,
                         onValueChange = { query = it },
-                        label = { Text("Search") },
+                        label = { Text(stringResource(R.string.action_search)) },
                         modifier = Modifier.fillMaxWidth().padding(bottom = Dim.d8),
                         singleLine = true,
                     )
@@ -62,16 +64,16 @@ fun PickerDialog(
                 OutlinedTextField(
                     value = newName,
                     onValueChange = { newName = it },
-                    label = { Text("Or create new") },
+                    label = { Text(stringResource(R.string.picker_or_create_new)) },
                     modifier = Modifier.fillMaxWidth().padding(top = Dim.d8),
                 )
             }
         },
         confirmButton = {
             Button(onClick = { if (newName.isNotBlank()) onCreateNew(newName.trim()) }, enabled = newName.isNotBlank()) {
-                Text("Create & Add")
+                Text(stringResource(R.string.picker_create_and_add))
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
 }

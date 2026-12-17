@@ -1,5 +1,7 @@
 package com.autospanish.app.ui.navigation
 
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -10,7 +12,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavHostController
+import com.autospanish.app.R
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -36,20 +40,28 @@ import com.autospanish.app.ui.screens.SettingsScreen
 fun AutoSpanishNavGraph(viewModel: AppViewModel) {
     val navController: NavHostController = rememberNavController()
     val snackbarHostState = remember { SnackbarHostState() }
+    val context = LocalContext.current
     val pendingUndo by viewModel.pendingUndo.collectAsState()
 
     LaunchedEffect(pendingUndo) {
         val action = pendingUndo ?: return@LaunchedEffect
         val message = when (action) {
-            is UndoAction.WordDeleted -> "Deleted \"${action.word.spanish.joinToString(", ")}\""
-            is UndoAction.ListDeleted -> "Deleted \"${action.list.name}\""
+            is UndoAction.WordDeleted -> context.getString(R.string.deleted_item, action.word.spanish.joinToString(", "))
+            is UndoAction.ListDeleted -> context.getString(R.string.deleted_item, action.list.name)
         }
-        val result = snackbarHostState.showSnackbar(message, actionLabel = "Undo")
+        val result = snackbarHostState.showSnackbar(message, actionLabel = context.getString(R.string.action_undo))
         if (result == SnackbarResult.ActionPerformed) viewModel.undo() else viewModel.clearUndo()
     }
 
-    Scaffold(snackbarHost = { SnackbarHost(snackbarHostState) }) {
-        NavHost(navController = navController, startDestination = Destinations.HOME) {
+    Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+    ) { innerPadding ->
+        NavHost(
+            navController = navController,
+            startDestination = Destinations.HOME,
+            modifier = androidx.compose.ui.Modifier.padding(innerPadding),
+        ) {
             composable(Destinations.HOME) {
                 HomeScreen(
                     viewModel = viewModel,

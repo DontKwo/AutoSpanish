@@ -12,6 +12,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
+import com.autospanish.app.R
 import com.autospanish.app.ui.theme.Dim
 import com.autospanish.app.data.WordEntity
 
@@ -30,26 +32,26 @@ fun EditWordDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Edit word") },
+        title = { Text(stringResource(R.string.edit_word_title)) },
         text = {
             Column {
                 OutlinedTextField(
                     value = spanish,
                     onValueChange = { spanish = it },
-                    label = { Text("Spanish (comma-separated)") },
+                    label = { Text(stringResource(R.string.edit_word_spanish_label)) },
                     singleLine = true,
                 )
                 OutlinedTextField(
                     value = english,
                     onValueChange = { english = it },
-                    label = { Text("English (comma-separated)") },
+                    label = { Text(stringResource(R.string.edit_word_english_label)) },
                     modifier = androidx.compose.ui.Modifier.padding(top = Dim.d8),
                 )
             }
         },
         confirmButton = {
-            Button(onClick = { onSave(spanishForms, meanings) }, enabled = canSave) { Text("Save") }
+            Button(onClick = { onSave(spanishForms, meanings) }, enabled = canSave) { Text(stringResource(R.string.action_save)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
 }

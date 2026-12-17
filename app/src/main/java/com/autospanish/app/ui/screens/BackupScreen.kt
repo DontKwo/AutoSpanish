@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CloudUpload
@@ -31,6 +33,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -39,6 +42,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.autospanish.app.R
 import com.autospanish.app.export.RestoreResult
 import com.autospanish.app.ui.AppViewModel
 import com.autospanish.app.ui.theme.Dim
@@ -50,6 +55,7 @@ import kotlinx.coroutines.launch
 fun BackupScreen(viewModel: AppViewModel, onBack: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val canUndoReplaceAll by viewModel.canUndoReplaceAll.collectAsState()
     var pendingRestoreUri by remember { mutableStateOf<Uri?>(null) }
     var confirmReplaceUri by remember { mutableStateOf<Uri?>(null) }
     var isBusy by remember { mutableStateOf(false) }
@@ -64,8 +70,8 @@ fun BackupScreen(viewModel: AppViewModel, onBack: () -> Unit) {
             }
             isBusy = false
             val message = when (result) {
-                is RestoreResult.Restored -> "Restored ${result.words} words in ${result.lists} lists"
-                RestoreResult.Rejected -> "That file is not an AutoSpanish backup. Nothing was changed."
+                is RestoreResult.Restored -> context.getString(R.string.backup_restored_summary, result.words, result.lists)
+                RestoreResult.Rejected -> context.getString(R.string.backup_invalid_file)
             }
             Toast.makeText(context, message, Toast.LENGTH_LONG).show()
         }
@@ -84,7 +90,7 @@ fun BackupScreen(viewModel: AppViewModel, onBack: () -> Unit) {
                     false
                 }
                 isBusy = false
-                val msg = if (ok) "Backup saved" else "Backup failed. The file could not be written."
+                val msg = context.getString(if (ok) R.string.backup_saved else R.string.backup_save_failed)
                 Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
             }
         }
@@ -96,17 +102,25 @@ fun BackupScreen(viewModel: AppViewModel, onBack: () -> Unit) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Backup & Restore") },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") } },
+                title = { Text(stringResource(R.string.backup_title)) },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
+                    }
+                },
             )
         },
     ) { padding ->
         Box(modifier = Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
             Column(
-                modifier = Modifier.widthIn(max = Sizes.contentMaxWidth).fillMaxWidth().padding(Dim.d20),
+                modifier = Modifier
+                    .widthIn(max = Sizes.contentMaxWidth)
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(Dim.d20),
                 verticalArrangement = Arrangement.spacedBy(Dim.d12),
             ) {
-                Text("Back up all your words, lists, and sets to a JSON file you control.", style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.backup_description), style = MaterialTheme.typography.bodyMedium)
                 Button(
                     onClick = { exportLauncher.launch("autospanish_backup.json") },
                     enabled = !isBusy,
@@ -121,7 +135,7 @@ fun BackupScreen(viewModel: AppViewModel, onBack: () -> Unit) {
                     } else {
                         Icon(Icons.Filled.CloudUpload, contentDescription = null, modifier = Modifier.padding(end = Dim.d8))
                     }
-                    Text(if (isBusy) "Working..." else "Export backup")
+                    Text(stringResource(if (isBusy) R.string.backup_working else R.string.backup_export))
                 }
                 OutlinedButton(
                     onClick = { restoreLauncher.launch(arrayOf("application/json")) },
@@ -129,7 +143,26 @@ fun BackupScreen(viewModel: AppViewModel, onBack: () -> Unit) {
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Icon(Icons.Filled.Restore, contentDescription = null, modifier = Modifier.padding(end = Dim.d8))
-                    Text("Restore from backup")
+                    Text(stringResource(R.string.backup_restore))
+                }
+                if (canUndoReplaceAll) {
+                    OutlinedButton(
+                        onClick = {
+                            isBusy = true
+                            viewModel.undoReplaceBackup { res ->
+                                isBusy = false
+                                val msg = when (res) {
+                                    is RestoreResult.Restored -> context.getString(R.string.backup_safety_restored, res.words, res.lists)
+                                    RestoreResult.Rejected -> context.getString(R.string.backup_no_safety_copy)
+                                }
+                                Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
+                            }
+                        },
+                        enabled = !isBusy,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text(stringResource(R.string.backup_undo_replace))
+                    }
                 }
             }
         }
@@ -138,24 +171,24 @@ fun BackupScreen(viewModel: AppViewModel, onBack: () -> Unit) {
     pendingRestoreUri?.let { uri ->
         AlertDialog(
             onDismissRequest = { pendingRestoreUri = null },
-            title = { Text("Restore backup") },
-            text = { Text("Merge adds the backup to what is on this phone. Replace deletes what is on this phone first.") },
+            title = { Text(stringResource(R.string.backup_dialog_restore_title)) },
+            text = { Text(stringResource(R.string.backup_dialog_restore_body)) },
             confirmButton = {
                 TextButton(onClick = {
                     pendingRestoreUri = null
                     runRestore(uri, merge = true)
-                }) { Text("Merge") }
+                }) { Text(stringResource(R.string.backup_action_merge)) }
             },
             dismissButton = {
                 Row(horizontalArrangement = Arrangement.spacedBy(Dim.d8)) {
-                    TextButton(onClick = { pendingRestoreUri = null }) { Text("Cancel") }
+                    TextButton(onClick = { pendingRestoreUri = null }) { Text(stringResource(R.string.action_cancel)) }
                     TextButton(
                         onClick = {
                             pendingRestoreUri = null
                             confirmReplaceUri = uri
                         },
                         colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                    ) { Text("Replace all...") }
+                    ) { Text(stringResource(R.string.backup_action_replace_all)) }
                 }
             },
         )
@@ -164,8 +197,8 @@ fun BackupScreen(viewModel: AppViewModel, onBack: () -> Unit) {
     confirmReplaceUri?.let { uri ->
         AlertDialog(
             onDismissRequest = { confirmReplaceUri = null },
-            title = { Text("Replace everything?") },
-            text = { Text("All words, lists and progress on this phone will be deleted and replaced by the backup. This cannot be undone.") },
+            title = { Text(stringResource(R.string.backup_dialog_replace_title)) },
+            text = { Text(stringResource(R.string.backup_dialog_replace_body)) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -173,10 +206,10 @@ fun BackupScreen(viewModel: AppViewModel, onBack: () -> Unit) {
                         runRestore(uri, merge = false)
                     },
                     colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                ) { Text("Delete and replace") }
+                ) { Text(stringResource(R.string.backup_action_delete_and_replace)) }
             },
             dismissButton = {
-                TextButton(onClick = { confirmReplaceUri = null }) { Text("Cancel") }
+                TextButton(onClick = { confirmReplaceUri = null }) { Text(stringResource(R.string.action_cancel)) }
             },
         )
     }

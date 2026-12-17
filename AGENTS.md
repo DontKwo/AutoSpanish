@@ -8,9 +8,9 @@
     *   `MyMemoryApi.kt`: Provides fallback online translation using the MyMemory API.
 *   **Vocabulary Storage:**
     *   `AppDatabase.kt`: Room database to store the user's generated flashcards and lists.
-    *   `AssetDictionaries.kt`: Manages access to bundled JSON dictionary files (extracted from Wiktionary data).
+    *   `AssetDictionaries.kt`: Queries the prebuilt read-only SQLite dictionary (`dictionary.db`) and small JSON grammar tables without loading all entries into memory.
 *   **Audio Pipeline:**
-    *   There is **no audio/pronunciation/TTS pipeline** anywhere in the application.
+    *   `SpanishSpeaker.kt`: Uses Android's built-in offline `TextToSpeech` with `es-ES`/`es` locale to pronounce Spanish vocabulary on cards and study screens.
 *   **Test Runner:**
     *   The project uses standard JUnit tests across both `full` and `foss` product flavors.
     *   Tests can be executed via the Gradle wrapper command: `./gradlew testFullDebugUnitTest testFossDebugUnitTest`

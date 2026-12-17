@@ -5,7 +5,7 @@ Build, test, lint, and package AutoSpanish from source across Windows, macOS, an
 ## Prerequisites
 
 - **Java Development Kit (JDK) 17+**
-- **Android SDK** (`compileSdk 34`, `minSdk 26`) via Android Studio or command-line tools
+- **Android SDK** (`compileSdk 37`, `targetSdk 35`, `minSdk 26`) via Android Studio or command-line tools
 - **[Astral `uv`](UV_INSTALLATION.md)** (for strict repository linting)
 
 ---

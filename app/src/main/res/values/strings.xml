@@ -1,3 +1,241 @@
 <resources>
     <string name="app_name">AutoSpanish</string>
+
+    <!-- Common actions & navigation -->
+    <string name="action_back">Back</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_save">Save</string>
+    <string name="action_delete">Delete</string> <!-- noqa: 67 -->
+    <string name="action_search">Search</string>
+    <string name="action_settings">Settings</string>
+    <string name="action_add">Add</string>
+    <string name="action_done">Done</string>
+    <string name="action_change">Change</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_sort">Sort</string>
+    <string name="action_more">More</string>
+    <string name="action_more_options">More options</string>
+    <string name="action_select">Select</string>
+    <string name="action_select_all">Select all</string>
+    <string name="action_exit_selection">Exit selection</string>
+    <string name="action_delete_permanently">Delete permanently</string>
+    <string name="action_undo">Undo</string>
+    <string name="action_study">Study</string>
+    <string name="action_learn">Learn</string>
+    <string name="action_export">Export</string>
+    <string name="action_skip">Skip</string>
+    <string name="action_previous">Previous</string>
+    <string name="action_submit">Submit</string>
+    <string name="action_continue">Continue</string>
+
+    <!-- Home -->
+    <string name="home_add_word">Add word</string>
+    <string name="home_lists">Lists</string>
+    <string name="home_new_section">New %1$s</string>
+    <string name="home_new_list">New list</string>
+    <string name="home_no_lists">No lists yet</string>
+    <string name="home_no_lists_hint">Tap + to create your first list</string>
+    <string name="home_smart_review">Smart Review</string>
+    <string name="home_due_review">Due for Review</string>
+    <string name="home_due_today">%1$d due today</string>
+    <string name="home_new_to_learn">%1$d new to learn</string>
+    <string name="home_all_caught_up">All caught up</string>
+    <string name="home_reorder_list">Reorder list</string>
+    <string name="home_move_up">Move up</string>
+    <string name="home_move_down">Move down</string>
+    <string name="list_default_name">List</string>
+    <string name="all_words_list_name">All Words</string>
+    <plurals name="word_count">
+        <item quantity="one">%d word</item>
+        <item quantity="other">%d words</item>
+    </plurals>
+
+    <!-- Snackbar / Undo -->
+    <string name="deleted_item">Deleted \"%1$s\"</string>
+
+    <!-- Add Word -->
+    <string name="add_word_title">Add word</string>
+    <string name="add_word_scan_text">Scan text</string>
+    <string name="add_word_offline_hint">Offline. Using the on-device dictionary.</string>
+    <string name="add_word_target_prefix">Add to: %1$s</string>
+    <string name="direction_auto">Auto</string>
+    <string name="direction_es_to_en">ES to EN</string>
+    <string name="direction_en_to_es">EN to ES</string>
+    <string name="add_word_tab_manual">Manual</string>
+    <string name="add_word_tab_paragraph">Paste paragraph</string>
+    <string name="add_word_input_label">Word, phrase, or sentence</string>
+    <string name="add_word_translating">Translating...</string>
+    <string name="add_word_translate_and_add">Translate &amp; Add</string>
+    <string name="add_word_paste_label">Paste a paragraph</string>
+    <string name="add_word_extract_words">Extract words</string>
+    <string name="add_word_tap_to_add">Tap the words you want to add:</string>
+    <string name="add_word_adding">Adding...</string>
+    <string name="add_word_add_selected_count">Add %1$d selected</string>
+    <string name="add_word_bulk_result">Added %1$d, linked %2$d existing, %3$d failed</string>
+    <string name="add_word_added">Added \"%1$s\"</string>
+    <string name="add_word_already_exists">\"%1$s\" already exists: linked here</string>
+    <string name="add_word_not_found">Not in the offline dictionary. Check the spelling, or turn on Online lookup in Settings.</string>
+    <string name="add_word_pick_list">Add to list</string>
+    <string name="add_word_ambiguous_title">Spanish or English?</string>
+    <string name="add_word_ambiguous_body">Is \"%1$s\" a Spanish word or an English word?</string>
+    <string name="language_spanish">Spanish</string>
+    <string name="language_english">English</string>
+
+    <!-- List Detail -->
+    <string name="selected_count">%1$d selected</string>
+    <string name="sort_recent">Most recent</string>
+    <string name="sort_oldest">Oldest</string>
+    <string name="sort_random">Random</string>
+    <string name="sort_alpha_es">A-Z (Spanish)</string>
+    <string name="sort_alpha_en">A-Z (English)</string>
+    <string name="list_select_words">Select words</string>
+    <string name="list_scan_camera">Scan text with camera</string>
+    <string name="list_rename">Rename list</string>
+    <string name="list_delete">Delete list</string>
+    <string name="list_add_to_this">Add to this list</string>
+    <string name="list_import_csv">Import CSV / TSV</string>
+    <string name="list_import_summary">Imported: %1$d added, %2$d linked, %3$d skipped</string>
+    <string name="list_add_to_another">Add to another list</string>
+    <string name="list_remove_from_here">Remove from this list</string>
+    <string name="list_filter_hint">Filter this list</string>
+    <string name="list_clear_filter">Clear filter</string>
+    <string name="list_empty">No words yet</string>
+    <string name="list_empty_camera_hint">Tap + to add one, or use the camera to scan text.</string>
+    <string name="list_empty_tap_hint">Tap + to add one.</string>
+    <string name="no_words_match">No words match \"%1$s\"</string>
+    <string name="add_n_words_to_list">Add %1$d words to list</string>
+    <string name="delete_n_words_title">Delete %1$d words?</string>
+    <string name="delete_n_words_body">These words will be permanently deleted from all lists. This can\'t be undone.</string>
+    <string name="rename_dialog_title">Rename</string>
+
+    <!-- Search -->
+    <string name="search_placeholder">Search words...</string>
+    <string name="search_clear">Clear search</string>
+    <string name="search_empty_prompt">Start typing to search your words</string>
+
+    <!-- Flashcards & Learn -->
+    <string name="study_empty">Nothing to study here yet.</string>
+    <string name="study_session_complete">Session complete</string>
+    <string name="study_cards_reviewed">You reviewed %1$d of %2$d cards.</string>
+    <string name="study_again">Study again</string>
+    <string name="study_tap_for_answer">Tap to see the answer</string>
+    <string name="rating_again">Again</string>
+    <string name="rating_hard">Hard</string>
+    <string name="rating_good">Good</string>
+    <string name="rating_easy">Easy</string>
+    <string name="learn_empty">Nothing to learn here yet.</string>
+    <string name="learn_score">%1$d / %2$d correct</string>
+    <string name="learn_multiple_choice">Multiple choice</string>
+    <string name="learn_type_translation">Type the translation</string>
+    <string name="learn_correct">Correct</string>
+    <string name="learn_incorrect">Incorrect. Correct answer: %1$s</string>
+    <string name="learn_translation_label">Translation (any one meaning)</string>
+    <string name="learn_i_was_right">I was right</string>
+
+    <!-- Word Card & Dialogs -->
+    <string name="word_speak">Speak Spanish word</string>
+    <string name="word_details">Word details</string>
+    <string name="word_show_plural">Show plural</string>
+    <string name="word_show_conjugations">Show conjugations</string>
+    <string name="word_show_synonyms">Show synonyms</string>
+    <string name="word_show_regional">Show regional variant</string>
+    <string name="word_show_preposition">Show preposition pairing</string>
+    <string name="word_show_example">Show example sentence</string>
+    <string name="word_flag_review_due">Review due</string>
+    <string name="word_flag_needs_practice">Needs practice</string>
+    <string name="word_flag_irregular">Irregular: %1$s</string>
+    <string name="word_flag_reflexive">Reflexive</string>
+    <string name="word_flag_false_friend">False friend</string>
+    <string name="word_flag_also">Also: %1$s</string>
+    <string name="word_mastery_percent">%1$d%% mastered</string>
+    <string name="word_plural_prefix">Plural: %1$s</string>
+    <string name="word_synonyms_prefix">Synonyms: %1$s</string>
+    <string name="pos_noun">noun/sustantivo</string>
+    <string name="pos_verb">verb/verbo</string>
+    <string name="pos_adjective">adjective/adjetivo</string>
+    <string name="pos_adverb">adverb/adverbio</string>
+    <string name="pos_other">phrase/frase</string>
+    <string name="edit_word_title">Edit word</string>
+    <string name="edit_word_spanish_label">Spanish (comma-separated)</string>
+    <string name="edit_word_english_label">English (comma-separated)</string>
+    <string name="picker_or_create_new">Or create new</string>
+    <string name="picker_create_and_add">Create &amp; Add</string>
+    <string name="add_to_list_tab_words">Words</string>
+    <string name="add_to_list_tab_other_lists">Other lists</string>
+    <string name="add_to_list_confirm">Add selected</string>
+
+    <!-- OCR Camera -->
+    <string name="ocr_take_photo">Take photo</string>
+    <string name="ocr_permission_required">Camera permission is required to scan text. Enable it in system settings.</string>
+    <string name="ocr_reading_text">Reading text...</string>
+    <string name="ocr_no_words_found">No words found in that photo. Try a clearer, closer shot.</string>
+
+    <!-- Export -->
+    <string name="export_title">Export</string>
+    <string name="export_count_hint">%1$d words will be exported</string>
+    <string name="export_csv">Export as CSV</string>
+    <string name="export_quizlet">Export for Anki or Quizlet (.txt)</string>
+    <string name="export_pdf">Export as PDF</string>
+    <string name="export_docx">Export as DOCX</string>
+    <string name="export_success">Exported %1$d words</string>
+    <string name="export_failure">Export failed. The file could not be written.</string>
+
+    <!-- Backup & Restore -->
+    <string name="backup_title">Backup &amp; Restore</string>
+    <string name="backup_description">Back up all your words, lists, and sets to a JSON file you control.</string>
+    <string name="backup_working">Working...</string>
+    <string name="backup_export">Export backup</string>
+    <string name="backup_restore">Restore from backup</string>
+    <string name="backup_undo_replace">Undo last replace (restore safety copy)</string>
+    <string name="backup_saved">Backup saved</string>
+    <string name="backup_save_failed">Backup failed. The file could not be written.</string>
+    <string name="backup_restored_summary">Restored %1$d words in %2$d lists</string>
+    <string name="backup_invalid_file">That file is not an AutoSpanish backup. Nothing was changed.</string>
+    <string name="backup_safety_restored">Restored safety copy (%1$d words in %2$d lists)</string>
+    <string name="backup_no_safety_copy">No safety copy available to undo.</string>
+    <string name="backup_dialog_restore_title">Restore backup</string>
+    <string name="backup_dialog_restore_body">Merge adds the backup to what is on this phone. Replace deletes what is on this phone first.</string>
+    <string name="backup_action_merge">Merge</string>
+    <string name="backup_action_replace_all">Replace all...</string>
+    <string name="backup_dialog_replace_title">Replace everything?</string>
+    <string name="backup_dialog_replace_body">All words, lists and progress on this phone will be deleted and replaced by the backup. A safety copy is kept for this session so you can undo.</string>
+    <string name="backup_action_delete_and_replace">Delete and replace</string>
+
+    <!-- Settings & Notifications -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_appearance">Appearance</string>
+    <string name="theme_follow_system">Follow system</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="settings_word_display">Word display</string>
+    <string name="word_display_spanish_first">Spanish first</string>
+    <string name="word_display_english_first">English first</string>
+    <string name="settings_offline_translation">Offline translation</string>
+    <string name="offline_models_ready">Offline Spanish/English models are downloaded.</string>
+    <string name="offline_models_missing">Offline models not downloaded yet. Requires internet once.</string>
+    <string name="offline_models_downloaded">Models downloaded</string>
+    <string name="offline_models_failed">Download failed: check connection</string>
+    <string name="offline_models_downloading">Downloading...</string>
+    <string name="offline_models_download">Download offline models</string>
+    <string name="settings_online_lookup">Online lookup</string>
+    <string name="online_lookup_toggle">Allow MyMemory online fallback</string>
+    <string name="online_lookup_description">When a word is not in the offline dictionary, send it to the MyMemory translation service (mymemory.translated.net). Off by default. Only the text you type is sent.</string>
+    <string name="settings_data">Data</string>
+    <string name="settings_daily_reminder">Daily reminder</string>
+    <string name="reminder_toggle">Notify when cards are due</string>
+    <string name="reminder_time_format">Reminder time: %1$s</string>
+    <string name="notification_permission_denied">Notification permission denied</string>
+    <string name="reminder_channel_name">Study Reminders</string>
+    <plurals name="reminder_cards_due">
+        <item quantity="one">%d card is due for review</item>
+        <item quantity="other">%d cards are due for review</item>
+    </plurals>
+    <string name="settings_about">About</string>
+    <string name="about_version">AutoSpanish %1$s</string>
+    <string name="about_code_license">App code: MIT License, by DontKwo.</string>
+    <string name="about_dictionary_license">Dictionary: derived from English Wiktionary through Kaikki.org, licensed CC BY-SA 4.0. Entries were filtered and reshaped for this app.</string>
+    <string name="about_privacy">Your words and progress stay on this phone. No account, no ads, no analytics added by this app.</string>
+    <string name="about_mlkit">This build includes Google ML Kit for offline phrase translation and camera text recognition.</string>
+    <string name="about_source_code">Source code</string>
+    <string name="about_dict_license_link">Dictionary license</string>
 </resources>

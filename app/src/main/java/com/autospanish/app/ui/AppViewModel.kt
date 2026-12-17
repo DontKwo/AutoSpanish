@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.autospanish.app.data.AddWordResult
+import com.autospanish.app.data.ImportSummary
 import com.autospanish.app.data.Repository
 import com.autospanish.app.data.TranslationDirection
 import com.autospanish.app.data.WordEntity
@@ -38,9 +39,15 @@ class AppViewModel(
     val modelsDownloaded: StateFlow<Boolean> = settingsDataStore.modelsDownloaded.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
     val spanishFirst: StateFlow<Boolean> = settingsDataStore.spanishFirst.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
     val onlineLookupEnabled: StateFlow<Boolean> = settingsDataStore.onlineLookupEnabled.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
+    val reminderEnabled: StateFlow<Boolean> = settingsDataStore.reminderEnabled.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
+    val reminderHour: StateFlow<Int> = settingsDataStore.reminderHour.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 9)
+    val reminderMinute: StateFlow<Int> = settingsDataStore.reminderMinute.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
 
     private val _pendingUndo = MutableStateFlow<UndoAction?>(null)
     val pendingUndo: StateFlow<UndoAction?> = _pendingUndo
+
+    private val _canUndoReplaceAll = MutableStateFlow(backupManager.hasSafetyBackup())
+    val canUndoReplaceAll: StateFlow<Boolean> = _canUndoReplaceAll
 
     private val _lastAddResult = MutableStateFlow<AddWordResult?>(null)
     val lastAddResult: StateFlow<AddWordResult?> = _lastAddResult
@@ -144,6 +151,8 @@ class AppViewModel(
     fun setDarkModeOverride(value: Int) = viewModelScope.launch { settingsDataStore.setDarkModeOverride(value) }
     fun setSpanishFirst(value: Boolean) = viewModelScope.launch { settingsDataStore.setSpanishFirst(value) }
     fun setOnlineLookupEnabled(value: Boolean) = viewModelScope.launch { settingsDataStore.setOnlineLookupEnabled(value) }
+    fun setReminderEnabled(value: Boolean) = viewModelScope.launch { settingsDataStore.setReminderEnabled(value) }
+    fun setReminderTime(hour: Int, minute: Int) = viewModelScope.launch { settingsDataStore.setReminderTime(hour, minute) }
 
     fun downloadOfflineModels(onResult: (Boolean) -> Unit) {
         viewModelScope.launch {
@@ -154,8 +163,31 @@ class AppViewModel(
     }
 
     suspend fun exportBackup(output: java.io.OutputStream) = backupManager.exportBackup(output)
-    suspend fun restoreBackup(input: java.io.InputStream, merge: Boolean): RestoreResult =
-        if (merge) backupManager.restoreMerging(input) else backupManager.restoreReplacingAll(input)
+    suspend fun restoreBackup(input: java.io.InputStream, merge: Boolean): RestoreResult {
+        val result = if (merge) backupManager.restoreMerging(input) else backupManager.restoreReplacingAll(input)
+        _canUndoReplaceAll.value = backupManager.hasSafetyBackup()
+        return result
+    }
+
+    fun undoReplaceBackup(onResult: (RestoreResult) -> Unit) {
+        viewModelScope.launch {
+            val result = backupManager.undoLastReplace()
+            _canUndoReplaceAll.value = backupManager.hasSafetyBackup()
+            onResult(result)
+        }
+    }
+
+    fun importCsvOrTsv(
+        input: java.io.InputStream,
+        allowOnline: Boolean,
+        targetListId: Long?,
+        onComplete: (ImportSummary) -> Unit,
+    ) {
+        viewModelScope.launch {
+            val summary = repository.importCsvOrTsv(input, allowOnline, targetListId)
+            onComplete(summary)
+        }
+    }
 
     class Factory(
         private val repository: Repository,
