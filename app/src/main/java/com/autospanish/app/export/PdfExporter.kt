@@ -18,25 +18,58 @@ object PdfExporter {
 
         var pageNumber = 1
         var page = document.startPage(PdfDocument.PageInfo.Builder(PAGE_WIDTH, PAGE_HEIGHT, pageNumber).create())
-        var canvas = page.canvas
-        var y = MARGIN + 20f
-        canvas.drawText(title, MARGIN, y, titlePaint)
-        y += LINE_HEIGHT * 1.5f
+        page.canvas.drawText(title, MARGIN, MARGIN + 20f, titlePaint)
 
-        for (word in words) {
-            if (y > PAGE_HEIGHT - MARGIN) {
+        layoutWords(words, { text, start, width ->
+            bodyPaint.breakText(text, start, text.length, true, width, null)
+        }) { line, number, y ->
+            if (number != pageNumber) {
                 document.finishPage(page)
-                pageNumber++
+                pageNumber = number
                 page = document.startPage(PdfDocument.PageInfo.Builder(PAGE_WIDTH, PAGE_HEIGHT, pageNumber).create())
-                canvas = page.canvas
-                y = MARGIN
             }
-            val line = "${word.spanish.joinToString(", ")}: ${word.englishMeanings.joinToString("; ")}"
-            canvas.drawText(line, MARGIN, y, bodyPaint)
-            y += LINE_HEIGHT
+            page.canvas.drawText(line, MARGIN, y, bodyPaint)
         }
         document.finishPage(page)
         document.writeTo(output)
         document.close()
+    }
+
+    internal fun layoutWords(
+        words: List<WordEntity>,
+        charsThatFit: (String, Int, Float) -> Int,
+        drawLine: (String, Int, Float) -> Unit,
+    ) {
+        var pageNumber = 1
+        var y = MARGIN + 20f + LINE_HEIGHT * 1.5f
+        for (word in words) {
+            val entry = "${word.spanish.joinToString(", ")}: ${word.englishMeanings.joinToString("; ")}"
+            for (text in entry.lineSequence()) {
+                var start = 0
+                do {
+                    val count = charsThatFit(text, start, PAGE_WIDTH - 2 * MARGIN)
+                    val end = lineEnd(text, start, count)
+                    if (y > PAGE_HEIGHT - MARGIN) {
+                        pageNumber++
+                        y = MARGIN
+                    }
+                    drawLine(text.substring(start, end), pageNumber, y)
+                    y += LINE_HEIGHT
+                    start = end
+                } while (start < text.length)
+            }
+        }
+    }
+
+    private fun lineEnd(text: String, start: Int, count: Int): Int {
+        val limit = start + count
+        if (limit == text.length) return limit
+        for (index in limit - 1 downTo start) {
+            if (text[index].isWhitespace()) return index + 1
+        }
+
+        // A single long token may need to break between code points.
+        val end = if (limit > start && text[limit - 1].isHighSurrogate()) limit - 1 else limit
+        return if (end > start) end else start + Character.charCount(text.codePointAt(start))
     }
 }
