@@ -31,6 +31,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.autospanish.app.R
 import com.autospanish.app.data.WordEntity
 import com.autospanish.app.study.AnswerChecker
 import com.autospanish.app.ui.AppViewModel
@@ -94,6 +97,7 @@ fun LearnScreen(viewModel: AppViewModel, source: String, onBack: () -> Unit) {
     var correctCount by rememberSaveable(source) { mutableStateOf(0) }
     var totalCount by rememberSaveable(source) { mutableStateOf(0) }
     var feedback by remember { mutableStateOf<String?>(null) }
+    val context = LocalContext.current
     var pendingCorrect by remember { mutableStateOf(false) }
     var typedAnswer by rememberSaveable(source) { mutableStateOf("") }
     var mcOptions by remember { mutableStateOf(listOf<String>()) }
@@ -102,7 +106,11 @@ fun LearnScreen(viewModel: AppViewModel, source: String, onBack: () -> Unit) {
         topBar = {
             TopAppBar(
                 title = { Text(sourceTitle(source, lists)) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") } },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
+                    }
+                },
             )
         },
     ) { padding ->
@@ -118,7 +126,7 @@ fun LearnScreen(viewModel: AppViewModel, source: String, onBack: () -> Unit) {
                             modifier = Modifier.widthIn(max = Sizes.contentMaxWidth).fillMaxSize(),
                             verticalArrangement = Arrangement.Center,
                         ) {
-                            Text("Nothing to learn here yet.", modifier = Modifier.fillMaxWidth().padding(Dim.d24))
+                            Text(stringResource(R.string.learn_empty), modifier = Modifier.fillMaxWidth().padding(Dim.d24))
                         }
                     }
                     currentIdx == null -> {
@@ -126,13 +134,13 @@ fun LearnScreen(viewModel: AppViewModel, source: String, onBack: () -> Unit) {
                             modifier = Modifier.widthIn(max = Sizes.contentMaxWidth).fillMaxSize().padding(Dim.d24),
                             verticalArrangement = Arrangement.Center,
                         ) {
-                            Text("Session complete", style = MaterialTheme.typography.titleLarge)
+                            Text(stringResource(R.string.study_session_complete), style = MaterialTheme.typography.titleLarge)
                             Text(
-                                "$correctCount / $totalCount correct",
+                                stringResource(R.string.learn_score, correctCount, totalCount),
                                 style = MaterialTheme.typography.bodyLarge,
                                 modifier = Modifier.padding(top = Dim.d8),
                             )
-                            Button(onClick = onBack, modifier = Modifier.padding(top = Dim.d16)) { Text("Done") }
+                            Button(onClick = onBack, modifier = Modifier.padding(top = Dim.d16)) { Text(stringResource(R.string.action_done)) }
                         }
                     }
                     else -> {
@@ -190,7 +198,7 @@ fun LearnScreen(viewModel: AppViewModel, source: String, onBack: () -> Unit) {
                                 modifier = Modifier.fillMaxWidth(),
                             )
                             Text(
-                                if (format == QuizStage.MULTIPLE_CHOICE) "Multiple choice" else "Type the translation",
+                                stringResource(if (format == QuizStage.MULTIPLE_CHOICE) R.string.learn_multiple_choice else R.string.learn_type_translation),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(top = Dim.d12),
@@ -208,7 +216,11 @@ fun LearnScreen(viewModel: AppViewModel, source: String, onBack: () -> Unit) {
                                         OutlinedButton(
                                             onClick = {
                                                 val correct = AnswerChecker.isCorrect(option, requiredAnswers)
-                                                feedback = if (correct) "Correct" else "Incorrect. Correct answer: $expectedAnswer"
+                                                feedback = if (correct) {
+                                                    context.getString(R.string.learn_correct)
+                                                } else {
+                                                    context.getString(R.string.learn_incorrect, expectedAnswer)
+                                                }
                                                 pendingCorrect = correct
                                             },
                                             modifier = Modifier.fillMaxWidth().padding(vertical = Dim.d4),
@@ -218,18 +230,22 @@ fun LearnScreen(viewModel: AppViewModel, source: String, onBack: () -> Unit) {
                                     OutlinedTextField(
                                         value = typedAnswer,
                                         onValueChange = { typedAnswer = it },
-                                        label = { Text("Translation (any one meaning)") },
+                                        label = { Text(stringResource(R.string.learn_translation_label)) },
                                         modifier = Modifier.fillMaxWidth(),
                                     )
                                     Button(
                                         onClick = {
                                             val correct = AnswerChecker.isCorrect(typedAnswer, requiredAnswers)
-                                            feedback = if (correct) "Correct" else "Incorrect. Correct answer: $expectedAnswer"
+                                            feedback = if (correct) {
+                                                context.getString(R.string.learn_correct)
+                                            } else {
+                                                context.getString(R.string.learn_incorrect, expectedAnswer)
+                                            }
                                             pendingCorrect = correct
                                         },
                                         modifier = Modifier.padding(top = Dim.d12),
                                         enabled = typedAnswer.isNotBlank(),
-                                    ) { Text("Submit") }
+                                    ) { Text(stringResource(R.string.action_submit)) }
                                 }
                             }
 
@@ -242,11 +258,11 @@ fun LearnScreen(viewModel: AppViewModel, source: String, onBack: () -> Unit) {
                                 Row(horizontalArrangement = Arrangement.spacedBy(Dim.d12), modifier = Modifier.padding(top = Dim.d12)) {
                                     if (!pendingCorrect && format == QuizStage.TYPED) {
                                         OutlinedButton(onClick = {
-                                            feedback = "Correct"
+                                            feedback = context.getString(R.string.learn_correct)
                                             pendingCorrect = true
-                                        }) { Text("I was right") }
+                                        }) { Text(stringResource(R.string.learn_i_was_right)) }
                                     }
-                                    Button(onClick = { finalizeTurn(pendingCorrect) }) { Text("Continue") }
+                                    Button(onClick = { finalizeTurn(pendingCorrect) }) { Text(stringResource(R.string.action_continue)) }
                                 }
                             }
                         }

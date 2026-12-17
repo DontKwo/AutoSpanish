@@ -7,12 +7,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+import com.autospanish.app.R
 
 @Composable
 fun ConfirmDialog(
     title: String,
     text: String,
-    confirmLabel: String = "Delete",
+    confirmLabel: String = stringResource(R.string.action_delete),
     onDismiss: () -> Unit,
     onConfirm: () -> Unit,
 ) {
@@ -26,6 +28,6 @@ fun ConfirmDialog(
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
             ) { Text(confirmLabel) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
 }

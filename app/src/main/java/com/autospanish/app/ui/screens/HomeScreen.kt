@@ -45,6 +45,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import com.autospanish.app.R
 import com.autospanish.app.ui.theme.Dim
 import com.autospanish.app.ui.theme.Sizes
 import com.autospanish.app.data.WordListEntity
@@ -70,10 +73,10 @@ fun HomeScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("AutoSpanish", style = MaterialTheme.typography.headlineSmall) },
+                title = { Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineSmall) },
                 actions = {
-                    IconButton(onClick = onOpenSearch) { Icon(Icons.Filled.Search, contentDescription = "Search") }
-                    IconButton(onClick = onOpenSettings) { Icon(Icons.Filled.Settings, contentDescription = "Settings") }
+                    IconButton(onClick = onOpenSearch) { Icon(Icons.Filled.Search, contentDescription = stringResource(R.string.action_search)) }
+                    IconButton(onClick = onOpenSettings) { Icon(Icons.Filled.Settings, contentDescription = stringResource(R.string.action_settings)) }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
             )
@@ -81,8 +84,8 @@ fun HomeScreen(
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = onQuickAdd,
-                icon = { Icon(Icons.Filled.Add, contentDescription = "Add") },
-                text = { Text("Add word") },
+                icon = { Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.action_add)) },
+                text = { Text(stringResource(R.string.home_add_word)) },
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary,
             )
@@ -97,7 +100,7 @@ fun HomeScreen(
                 item { SmartReviewCard(dueCount, newCount, onStudySmart, onLearnSmart) }
 
             item {
-                SectionHeader(title = "Lists", onAddClick = { showNewListDialog = true })
+                SectionHeader(title = stringResource(R.string.home_lists), onAddClick = { showNewListDialog = true })
             }
 
             if (lists.isEmpty()) {
@@ -123,7 +126,7 @@ fun HomeScreen(
 
     if (showNewListDialog) {
         PickerDialog(
-            title = "New list",
+            title = stringResource(R.string.home_new_list),
             options = emptyList(),
             onDismiss = { showNewListDialog = false },
             onPick = {},
@@ -135,9 +138,9 @@ fun HomeScreen(
 @Composable
 private fun SmartReviewCard(due: Int, fresh: Int, onStudySmart: () -> Unit, onLearnSmart: () -> Unit) {
     val subtitle = when {
-        due > 0 -> "$due due today"
-        fresh > 0 -> "$fresh new to learn"
-        else -> "All caught up"
+        due > 0 -> stringResource(R.string.home_due_today, due)
+        fresh > 0 -> stringResource(R.string.home_new_to_learn, fresh)
+        else -> stringResource(R.string.home_all_caught_up)
     }
     Card(
         onClick = onLearnSmart,
@@ -156,7 +159,7 @@ private fun SmartReviewCard(due: Int, fresh: Int, onStudySmart: () -> Unit, onLe
             }
             Column(modifier = Modifier.padding(start = Dim.d14).weight(1f)) {
                 Text(
-                    "Smart Review",
+                    stringResource(R.string.home_smart_review),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
@@ -168,10 +171,10 @@ private fun SmartReviewCard(due: Int, fresh: Int, onStudySmart: () -> Unit, onLe
                 Row(modifier = Modifier.padding(top = Dim.d10), horizontalArrangement = Arrangement.spacedBy(Dim.d8)) {
                     TextButton(onClick = onStudySmart) {
                         Icon(Icons.Filled.Style, contentDescription = null, modifier = Modifier.size(Dim.d18))
-                        Text(" Study", modifier = Modifier.padding(start = Dim.d4))
+                        Text(" ${stringResource(R.string.action_study)}", modifier = Modifier.padding(start = Dim.d4))
                     }
                     TextButton(onClick = onLearnSmart) {
-                        Text("Learn")
+                        Text(stringResource(R.string.action_learn))
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowForward,
                             contentDescription = null,
@@ -192,7 +195,7 @@ private fun SectionHeader(title: String, onAddClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(title, style = MaterialTheme.typography.titleLarge)
-        IconButton(onClick = onAddClick) { Icon(Icons.Filled.Add, contentDescription = "New $title") }
+        IconButton(onClick = onAddClick) { Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.home_new_section, title)) }
     }
 }
 
@@ -203,12 +206,12 @@ private fun EmptyListsState() {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(
-            "No lists yet",
+            stringResource(R.string.home_no_lists),
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Text(
-            "Tap + to create your first list",
+            stringResource(R.string.home_no_lists_hint),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = Dim.d4),
@@ -258,7 +261,7 @@ private fun ListCard(
                 Text(text = list.name, style = MaterialTheme.typography.bodyLarge)
                 wordCount?.let { count ->
                     Text(
-                        text = if (count == 1) "1 word" else "$count words",
+                        text = pluralStringResource(R.plurals.word_count, count, count),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -267,16 +270,16 @@ private fun ListCard(
             if (onMoveUp != null || onMoveDown != null) {
                 Box {
                     IconButton(onClick = { menuExpanded = true }) {
-                        Icon(Icons.Filled.MoreVert, contentDescription = "Reorder list")
+                        Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.home_reorder_list))
                     }
                     DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
                         DropdownMenuItem(
-                            text = { Text("Move up") },
+                            text = { Text(stringResource(R.string.home_move_up)) },
                             onClick = { onMoveUp?.invoke(); menuExpanded = false },
                             enabled = onMoveUp != null,
                         )
                         DropdownMenuItem(
-                            text = { Text("Move down") },
+                            text = { Text(stringResource(R.string.home_move_down)) },
                             onClick = { onMoveDown?.invoke(); menuExpanded = false },
                             enabled = onMoveDown != null,
                         )

@@ -42,7 +42,7 @@ class WordGenerationPipeline(
         val trimmed = rawInput.trim()
         if (trimmed.isEmpty()) return TranslationOutcome.Failed
         val lower = trimmed.lowercase()
-        val knownPhrase = dictionaries.dictionaryBySpanish.containsKey(lower) || dictionaries.dictionaryByEnglish.containsKey(lower)
+        val knownPhrase = dictionaries.hasSpanish(lower) || dictionaries.hasEnglish(lower)
         return if (trimmed.contains(" ") && !knownPhrase) {
             generatePhrase(trimmed, direction, allowOnline)
         } else {
@@ -78,8 +78,8 @@ class WordGenerationPipeline(
         }
 
         // Collapse synonyms to one sense or query user for distinct senses.
-        val dictMatches = dictionaries.dictionaryByEnglish[raw.lowercase()]
-        if (!dictMatches.isNullOrEmpty()) {
+        val dictMatches = dictionaries.findByEnglish(raw)
+        if (dictMatches.isNotEmpty()) {
             val resolution = SenseResolver.resolve(raw, dictMatches)
             return TranslationOutcome.Success(finishFromEntry(resolution.entry, raw, resolution.extraSynonyms))
         }
@@ -180,8 +180,8 @@ class WordGenerationPipeline(
         val trimmed = rawInput.trim()
         if (trimmed.isEmpty() || trimmed.contains(" ")) return null
         val lower = trimmed.lowercase()
-        val inSpanish = dictionaries.dictionaryBySpanish.containsKey(lower)
-        val inEnglish = dictionaries.dictionaryByEnglish.containsKey(lower)
+        val inSpanish = dictionaries.hasSpanish(lower)
+        val inEnglish = dictionaries.hasEnglish(lower)
         if (inSpanish && inEnglish) return null
         if (inSpanish) return TranslationDirection.ES_TO_EN
         if (inEnglish) return TranslationDirection.EN_TO_ES

@@ -21,6 +21,6 @@ class AssetDictionariesTest {
         dict.warmUp()
         assertEquals(1, dict.dictionaryParseCount)
         assertEquals("niño", dict.resolveSpanish("ninos")?.spanish)
-        assertTrue(dict.dictionaryBySpanish.size >= 78943)
+        assertTrue(dict.entryCount() >= 78943)
     }
 }

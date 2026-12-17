@@ -128,4 +128,18 @@ class BackupManagerTest {
         assertEquals(RestoreResult.Rejected, result)
         assertEquals(2, database.wordDao().getAllWordsOnce().size)
     }
+
+    @Test
+    fun `restoreReplacingAll keeps safety backup and undoLastReplace restores previous words`() = runBlocking {
+        val replacement = """{"formatVersion":1,"words":[{"id":99,"spanish":["libro"],"englishMeanings":["book"],"partOfSpeech":"NOUN"}],"lists":[],"listWordRefs":[]}"""
+        val res = manager.restoreReplacingAll(bytesOf(replacement))
+        assertEquals(RestoreResult.Restored(1, 0), res)
+        assertEquals(listOf("libro"), database.wordDao().getAllWordsOnce().flatMap { it.spanish })
+        assertTrue(manager.hasSafetyBackup())
+
+        val undoRes = manager.undoLastReplace()
+        assertEquals(RestoreResult.Restored(2, 0), undoRes)
+        val restoredSpanish = database.wordDao().getAllWordsOnce().flatMap { it.spanish }.toSet()
+        assertEquals(setOf("casa", "perro"), restoredSpanish)
+    }
 }

@@ -1,18 +1,24 @@
 package com.autospanish.app.translate
 
+import android.app.Application
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.autospanish.app.grammar.glossVariants
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
 
 /** Checks dictionary lookup plus [SenseResolver] against ~1000 common words, reporting every mismatch per test. */
+@RunWith(AndroidJUnit4::class)
+@Config(sdk = [33], application = Application::class)
 class CommonWordTranslationTest {
 
     @Test
     fun `english words resolve to their common Spanish translation`() {
         val failures = mutableListOf<String>()
         for ((english, accepted) in englishToSpanish) {
-            val matches = DictionaryTestFixture.byEnglish[english.lowercase()]
-            if (matches.isNullOrEmpty()) {
+            val matches = DictionaryTestFixture.findByEnglish(english)
+            if (matches.isEmpty()) {
                 failures += "\"$english\": no dictionary entry found"
                 continue
             }

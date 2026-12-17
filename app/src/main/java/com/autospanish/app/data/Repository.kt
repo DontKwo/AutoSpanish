@@ -9,11 +9,16 @@ import com.autospanish.app.translate.WordGenerationPipeline
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
+import com.autospanish.app.export.CsvImporter
+import java.io.InputStream
+
 sealed class AddWordResult {
     data class Added(val word: WordEntity) : AddWordResult()
     data class AlreadyExists(val word: WordEntity) : AddWordResult()
     object TranslationFailed : AddWordResult()
 }
+
+data class ImportSummary(val added: Int, val linked: Int, val skipped: Int)
 
 class Repository(
     private val wordDao: WordDao,
@@ -142,4 +147,24 @@ class Repository(
     }
 
     suspend fun getWordIdsForList(listId: Long): List<Long> = wordDao.getWordIdsForListOnce(listId)
+
+    suspend fun importCsvOrTsv(input: InputStream, allowOnline: Boolean, targetListId: Long?): ImportSummary {
+        val rows = CsvImporter.parseRows(input)
+        var added = 0
+        var linked = 0
+        var skipped = 0
+        for ((col1, col2) in rows) {
+            val lookup = col1.ifBlank { col2 }
+            if (lookup.isBlank()) {
+                skipped++
+                continue
+            }
+            when (addWordFromInput(lookup, TranslationDirection.AUTO, allowOnline, targetListId)) {
+                is AddWordResult.Added -> added++
+                is AddWordResult.AlreadyExists -> linked++
+                is AddWordResult.TranslationFailed -> skipped++
+            }
+        }
+        return ImportSummary(added = added, linked = linked, skipped = skipped)
+    }
 }

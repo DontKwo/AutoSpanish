@@ -47,15 +47,21 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.autospanish.app.R
 import com.autospanish.app.ui.theme.Dim
 import com.autospanish.app.ui.theme.Sizes
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import com.autospanish.app.data.TranslationDirection
+import com.autospanish.app.ocr.OcrBitmapHelper
 import com.autospanish.app.ocr.OcrTextExtractor
 import com.autospanish.app.translate.rememberIsOnline
 import com.autospanish.app.ui.AppViewModel
 import java.io.File
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -75,15 +81,29 @@ fun OcrCaptureScreen(
     var selectedWords by remember { mutableStateOf(setOf<String>()) }
     var isProcessing by remember { mutableStateOf(false) }
     var permissionDenied by remember { mutableStateOf(false) }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        onDispose { OcrBitmapHelper.cleanupOcrCache(context) }
+    }
 
     val cameraLauncher = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { success ->
-        if (success) {
-            photoUri?.let { uri ->
-                val stream = context.contentResolver.openInputStream(uri)
-                bitmap = stream?.use { BitmapFactory.decodeStream(it) }
-                candidateWords = emptyList()
-                isProcessing = true
+        val uri = photoUri
+        if (success && uri != null) {
+            isProcessing = true
+            candidateWords = emptyList()
+            scope.launch {
+                val decoded = withContext(Dispatchers.IO) {
+                    val bmp = OcrBitmapHelper.decodeAndNormalizeCapture(context, uri)
+                    OcrBitmapHelper.cleanupOcrCache(context)
+                    bmp
+                }
+                bitmap = decoded
+                candidateWords = if (decoded != null) OcrTextExtractor.extractWords(decoded) else emptyList()
+                isProcessing = false
             }
+        } else {
+            OcrBitmapHelper.cleanupOcrCache(context)
         }
     }
 
@@ -96,18 +116,15 @@ fun OcrCaptureScreen(
         }
     }
 
-    LaunchedEffect(bitmap) {
-        val bmp = bitmap ?: return@LaunchedEffect
-        val words = OcrTextExtractor.extractWords(bmp)
-        candidateWords = words
-        isProcessing = false
-    }
-
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Scan text") },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") } },
+                title = { Text(stringResource(R.string.add_word_scan_text)) },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
+                    }
+                },
             )
         },
     ) { padding ->
@@ -135,12 +152,12 @@ fun OcrCaptureScreen(
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Icon(Icons.Filled.CameraAlt, contentDescription = null, modifier = Modifier.padding(end = Dim.d8))
-                Text("Take photo")
+                Text(stringResource(R.string.ocr_take_photo))
             }
 
             if (permissionDenied) {
                 Text(
-                    "Camera permission is required to scan text. Enable it in system settings.",
+                    stringResource(R.string.ocr_permission_required),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.error,
                 )
@@ -161,7 +178,7 @@ fun OcrCaptureScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     CircularProgressIndicator(modifier = Modifier.size(Dim.d20), strokeWidth = Dim.d2)
                     Text(
-                        "Reading text...",
+                        stringResource(R.string.ocr_reading_text),
                         style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier.padding(start = Dim.d10),
                     )
@@ -170,14 +187,14 @@ fun OcrCaptureScreen(
 
             if (!isProcessing && bitmap != null && candidateWords.isEmpty()) {
                 Text(
-                    "No words found in that photo. Try a clearer, closer shot.",
+                    stringResource(R.string.ocr_no_words_found),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
 
             if (candidateWords.isNotEmpty()) {
-                Text("Tap the words you want to add:", style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.add_word_tap_to_add), style = MaterialTheme.typography.bodyMedium)
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(Dim.d8)) {
                     items(candidateWords) { word ->
                         FilterChip(
@@ -194,7 +211,7 @@ fun OcrCaptureScreen(
                     },
                     enabled = selectedWords.isNotEmpty(),
                     modifier = Modifier.fillMaxWidth(),
-                ) { Text("Add ${selectedWords.size} selected") }
+                ) { Text(stringResource(R.string.add_word_add_selected_count, selectedWords.size)) }
             }
             }
         }

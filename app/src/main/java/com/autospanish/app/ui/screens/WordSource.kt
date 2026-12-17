@@ -1,5 +1,8 @@
 package com.autospanish.app.ui.screens
 
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+import com.autospanish.app.R
 import com.autospanish.app.data.SortMode
 import com.autospanish.app.data.WordEntity
 import com.autospanish.app.data.WordListEntity
@@ -16,14 +19,15 @@ fun resolveWordSource(viewModel: AppViewModel, source: String): Flow<List<WordEn
     else -> viewModel.wordsForList(source.toLongOrNull() ?: 1L)
 }
 
+@Composable
 fun sourceTitle(source: String, lists: List<WordListEntity>): String = when {
-    source == "due" -> "Due for Review"
-    source == "smart" -> "Smart Review"
+    source == "due" -> stringResource(R.string.home_due_review)
+    source == "smart" -> stringResource(R.string.home_smart_review)
     source.startsWith("list_") -> {
         val id = source.removePrefix("list_").toLongOrNull()
-        lists.find { it.id == id }?.name ?: "List"
+        lists.find { it.id == id }?.name ?: stringResource(R.string.list_default_name)
     }
-    else -> lists.find { it.id == source.toLongOrNull() }?.name ?: "List"
+    else -> lists.find { it.id == source.toLongOrNull() }?.name ?: stringResource(R.string.list_default_name)
 }
 
 fun sortWords(words: List<WordEntity>, mode: SortMode): List<WordEntity> = when (mode) {

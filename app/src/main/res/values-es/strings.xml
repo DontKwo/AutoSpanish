@@ -1,0 +1,241 @@
+<resources>
+    <string name="app_name">AutoSpanish</string>
+
+    <!-- Acciones comunes y navegación -->
+    <string name="action_back">Atrás</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_save">Guardar</string>
+    <string name="action_delete">Eliminar</string>
+    <string name="action_search">Buscar</string>
+    <string name="action_settings">Ajustes</string>
+    <string name="action_add">Añadir</string>
+    <string name="action_done">Listo</string>
+    <string name="action_change">Cambiar</string>
+    <string name="action_edit">Editar</string>
+    <string name="action_sort">Ordenar</string>
+    <string name="action_more">Más</string>
+    <string name="action_more_options">Más opciones</string>
+    <string name="action_select">Seleccionar</string>
+    <string name="action_select_all">Seleccionar todo</string>
+    <string name="action_exit_selection">Salir de la selección</string>
+    <string name="action_delete_permanently">Eliminar permanentemente</string>
+    <string name="action_undo">Deshacer</string>
+    <string name="action_study">Estudiar</string>
+    <string name="action_learn">Aprender</string>
+    <string name="action_export">Exportar</string>
+    <string name="action_skip">Saltar</string>
+    <string name="action_previous">Anterior</string>
+    <string name="action_submit">Enviar</string>
+    <string name="action_continue">Continuar</string>
+
+    <!-- Inicio -->
+    <string name="home_add_word">Añadir palabra</string>
+    <string name="home_lists">Listas</string>
+    <string name="home_new_section">Nueva sección: %1$s</string>
+    <string name="home_new_list">Nueva lista</string>
+    <string name="home_no_lists">Aún no hay listas</string>
+    <string name="home_no_lists_hint">Pulsa + para crear tu primera lista</string>
+    <string name="home_smart_review">Repaso inteligente</string>
+    <string name="home_due_review">Pendientes de repaso</string>
+    <string name="home_due_today">%1$d pendientes hoy</string>
+    <string name="home_new_to_learn">%1$d nuevas por aprender</string>
+    <string name="home_all_caught_up">Todo al día</string>
+    <string name="home_reorder_list">Reordenar lista</string>
+    <string name="home_move_up">Subir</string>
+    <string name="home_move_down">Bajar</string>
+    <string name="list_default_name">Lista</string>
+    <string name="all_words_list_name">Todas las palabras</string>
+    <plurals name="word_count">
+        <item quantity="one">%d palabra</item>
+        <item quantity="other">%d palabras</item>
+    </plurals>
+
+    <!-- Snackbar / Deshacer -->
+    <string name="deleted_item">Se eliminó \"%1$s\"</string>
+
+    <!-- Añadir palabra -->
+    <string name="add_word_title">Añadir palabra</string>
+    <string name="add_word_scan_text">Escanear texto</string>
+    <string name="add_word_offline_hint">Sin conexión. Usando el diccionario integrado.</string>
+    <string name="add_word_target_prefix">Añadir a: %1$s</string>
+    <string name="direction_auto">Auto</string>
+    <string name="direction_es_to_en">ES a EN</string>
+    <string name="direction_en_to_es">EN a ES</string>
+    <string name="add_word_tab_manual">Manual</string>
+    <string name="add_word_tab_paragraph">Pegar párrafo</string>
+    <string name="add_word_input_label">Palabra, frase u oración</string>
+    <string name="add_word_translating">Traduciendo...</string>
+    <string name="add_word_translate_and_add">Traducir y añadir</string>
+    <string name="add_word_paste_label">Pega un párrafo</string>
+    <string name="add_word_extract_words">Extraer palabras</string>
+    <string name="add_word_tap_to_add">Toca las palabras que quieres añadir:</string>
+    <string name="add_word_adding">Añadiendo...</string>
+    <string name="add_word_add_selected_count">Añadir %1$d seleccionadas</string>
+    <string name="add_word_bulk_result">Añadidas %1$d, vinculadas %2$d existentes, %3$d fallidas</string>
+    <string name="add_word_added">Se añadió \"%1$s\"</string>
+    <string name="add_word_already_exists">\"%1$s\" ya existe: vinculada aquí</string>
+    <string name="add_word_not_found">No está en el diccionario sin conexión. Revisa la ortografía o activa la búsqueda en línea en Ajustes.</string>
+    <string name="add_word_pick_list">Añadir a lista</string>
+    <string name="add_word_ambiguous_title">¿Español o inglés?</string>
+    <string name="add_word_ambiguous_body">¿\"%1$s\" es una palabra en español o en inglés?</string>
+    <string name="language_spanish">Español</string>
+    <string name="language_english">Inglés</string>
+
+    <!-- Detalle de lista -->
+    <string name="selected_count">%1$d seleccionadas</string>
+    <string name="sort_recent">Más recientes</string>
+    <string name="sort_oldest">Más antiguas</string>
+    <string name="sort_random">Aleatorio</string>
+    <string name="sort_alpha_es">A-Z (Español)</string>
+    <string name="sort_alpha_en">A-Z (Inglés)</string>
+    <string name="list_select_words">Seleccionar palabras</string>
+    <string name="list_scan_camera">Escanear texto con la cámara</string>
+    <string name="list_rename">Renombrar lista</string>
+    <string name="list_delete">Eliminar lista</string>
+    <string name="list_add_to_this">Añadir a esta lista</string>
+    <string name="list_import_csv">Importar CSV / TSV</string>
+    <string name="list_import_summary">Importación: %1$d añadidas, %2$d vinculadas, %3$d omitidas</string>
+    <string name="list_add_to_another">Añadir a otra lista</string>
+    <string name="list_remove_from_here">Quitar de esta lista</string>
+    <string name="list_filter_hint">Filtrar esta lista</string>
+    <string name="list_clear_filter">Limpiar filtro</string>
+    <string name="list_empty">Aún no hay palabras</string>
+    <string name="list_empty_camera_hint">Pulsa + para añadir una o usa la cámara para escanear texto.</string>
+    <string name="list_empty_tap_hint">Pulsa + para añadir una.</string>
+    <string name="no_words_match">Ninguna palabra coincide con \"%1$s\"</string>
+    <string name="add_n_words_to_list">Añadir %1$d palabras a la lista</string>
+    <string name="delete_n_words_title">¿Eliminar %1$d palabras?</string>
+    <string name="delete_n_words_body">Estas palabras se eliminarán permanentemente de todas las listas. Esta acción no se puede deshacer.</string>
+    <string name="rename_dialog_title">Renombrar</string>
+
+    <!-- Búsqueda -->
+    <string name="search_placeholder">Buscar palabras...</string>
+    <string name="search_clear">Limpiar búsqueda</string>
+    <string name="search_empty_prompt">Empieza a escribir para buscar tus palabras</string>
+
+    <!-- Tarjetas y aprendizaje -->
+    <string name="study_empty">Aún no hay nada para estudiar aquí.</string>
+    <string name="study_session_complete">Sesión completada</string>
+    <string name="study_cards_reviewed">Repasaste %1$d de %2$d tarjetas.</string>
+    <string name="study_again">Estudiar de nuevo</string>
+    <string name="study_tap_for_answer">Toca para ver la respuesta</string>
+    <string name="rating_again">Otra vez</string>
+    <string name="rating_hard">Difícil</string>
+    <string name="rating_good">Bien</string>
+    <string name="rating_easy">Fácil</string>
+    <string name="learn_empty">Aún no hay nada para aprender aquí.</string>
+    <string name="learn_score">%1$d / %2$d correctas</string>
+    <string name="learn_multiple_choice">Opción múltiple</string>
+    <string name="learn_type_translation">Escribe la traducción</string>
+    <string name="learn_correct">Correcto</string>
+    <string name="learn_incorrect">Incorrecto. Respuesta correcta: %1$s</string>
+    <string name="learn_translation_label">Traducción (cualquier significado)</string>
+    <string name="learn_i_was_right">Tenía razón</string>
+
+    <!-- Tarjeta de palabra y diálogos -->
+    <string name="word_speak">Pronunciar palabra en español</string>
+    <string name="word_details">Detalles de la palabra</string>
+    <string name="word_show_plural">Mostrar plural</string>
+    <string name="word_show_conjugations">Mostrar conjugaciones</string>
+    <string name="word_show_synonyms">Mostrar sinónimos</string>
+    <string name="word_show_regional">Mostrar variante regional</string>
+    <string name="word_show_preposition">Mostrar preposición asociada</string>
+    <string name="word_show_example">Mostrar ejemplo</string>
+    <string name="word_flag_review_due">Repaso pendiente</string>
+    <string name="word_flag_needs_practice">Necesita práctica</string>
+    <string name="word_flag_irregular">Irregular: %1$s</string>
+    <string name="word_flag_reflexive">Reflexivo</string>
+    <string name="word_flag_false_friend">Falso amigo</string>
+    <string name="word_flag_also">También: %1$s</string>
+    <string name="word_mastery_percent">%1$d%% dominado</string>
+    <string name="word_plural_prefix">Plural: %1$s</string>
+    <string name="word_synonyms_prefix">Sinónimos: %1$s</string>
+    <string name="pos_noun">sustantivo/noun</string>
+    <string name="pos_verb">verbo/verb</string>
+    <string name="pos_adjective">adjetivo/adjective</string>
+    <string name="pos_adverb">adverbio/adverb</string>
+    <string name="pos_other">frase/phrase</string>
+    <string name="edit_word_title">Editar palabra</string>
+    <string name="edit_word_spanish_label">Español (separado por comas)</string>
+    <string name="edit_word_english_label">Inglés (separado por comas)</string>
+    <string name="picker_or_create_new">O crear nueva</string>
+    <string name="picker_create_and_add">Crear y añadir</string>
+    <string name="add_to_list_tab_words">Palabras</string>
+    <string name="add_to_list_tab_other_lists">Otras listas</string>
+    <string name="add_to_list_confirm">Añadir selección</string>
+
+    <!-- Cámara OCR -->
+    <string name="ocr_take_photo">Hacer foto</string>
+    <string name="ocr_permission_required">Se necesita permiso de cámara para escanear texto. Actívalo en los ajustes del sistema.</string>
+    <string name="ocr_reading_text">Leyendo texto...</string>
+    <string name="ocr_no_words_found">No se encontraron palabras en esa foto. Prueba con una toma más cercana y nítida.</string>
+
+    <!-- Exportar -->
+    <string name="export_title">Exportar</string>
+    <string name="export_count_hint">Se exportarán %1$d palabras</string>
+    <string name="export_csv">Exportar como CSV</string>
+    <string name="export_quizlet">Exportar para Anki o Quizlet (.txt)</string>
+    <string name="export_pdf">Exportar como PDF</string>
+    <string name="export_docx">Exportar como DOCX</string>
+    <string name="export_success">Se exportaron %1$d palabras</string>
+    <string name="export_failure">Error al exportar. No se pudo escribir el archivo.</string>
+
+    <!-- Copia de seguridad y restauración -->
+    <string name="backup_title">Copia de seguridad y restauración</string>
+    <string name="backup_description">Guarda todas tus palabras, listas y conjuntos en un archivo JSON bajo tu control.</string>
+    <string name="backup_working">Procesando...</string>
+    <string name="backup_export">Exportar copia</string>
+    <string name="backup_restore">Restaurar desde copia</string>
+    <string name="backup_undo_replace">Deshacer último reemplazo (restaurar copia de seguridad)</string>
+    <string name="backup_saved">Copia de seguridad guardada</string>
+    <string name="backup_save_failed">Error en la copia. No se pudo escribir el archivo.</string>
+    <string name="backup_restored_summary">Se restauraron %1$d palabras en %2$d listas</string>
+    <string name="backup_invalid_file">Ese archivo no es una copia válida de AutoSpanish. No se realizaron cambios.</string>
+    <string name="backup_safety_restored">Copia de seguridad restaurada (%1$d palabras en %2$d listas)</string>
+    <string name="backup_no_safety_copy">No hay copia de seguridad disponible para deshacer.</string>
+    <string name="backup_dialog_restore_title">Restaurar copia</string>
+    <string name="backup_dialog_restore_body">Combinar añade la copia a lo que ya hay en este teléfono. Reemplazar borra primero los datos actuales.</string>
+    <string name="backup_action_merge">Combinar</string>
+    <string name="backup_action_replace_all">Reemplazar todo...</string>
+    <string name="backup_dialog_replace_title">¿Reemplazar todo?</string>
+    <string name="backup_dialog_replace_body">Todas las palabras, listas y el progreso en este teléfono se eliminarán y reemplazarán con la copia. Se guarda una copia temporal durante esta sesión por si quieres deshacer.</string>
+    <string name="backup_action_delete_and_replace">Eliminar y reemplazar</string>
+
+    <!-- Ajustes y notificaciones -->
+    <string name="settings_title">Ajustes</string>
+    <string name="settings_appearance">Apariencia</string>
+    <string name="theme_follow_system">Seguir al sistema</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_dark">Oscuro</string>
+    <string name="settings_word_display">Visualización de palabras</string>
+    <string name="word_display_spanish_first">Español primero</string>
+    <string name="word_display_english_first">Inglés primero</string>
+    <string name="settings_offline_translation">Traducción sin conexión</string>
+    <string name="offline_models_ready">Los modelos sin conexión de español e inglés están descargados.</string>
+    <string name="offline_models_missing">Aún no se descargaron los modelos sin conexión. Requiere internet una vez.</string>
+    <string name="offline_models_downloaded">Modelos descargados</string>
+    <string name="offline_models_failed">Error en la descarga: revisa la conexión</string>
+    <string name="offline_models_downloading">Descargando...</string>
+    <string name="offline_models_download">Descargar modelos sin conexión</string>
+    <string name="settings_online_lookup">Búsqueda en línea</string>
+    <string name="online_lookup_toggle">Permitir respaldo en línea con MyMemory</string>
+    <string name="online_lookup_description">Cuando una palabra no esté en el diccionario sin conexión, se enviará al servicio de traducción MyMemory (mymemory.translated.net). Desactivado por defecto. Solo se envía el texto que escribas.</string>
+    <string name="settings_data">Datos</string>
+    <string name="settings_daily_reminder">Recordatorio diario</string>
+    <string name="reminder_toggle">Avisar cuando haya tarjetas pendientes</string>
+    <string name="reminder_time_format">Hora del recordatorio: %1$s</string>
+    <string name="notification_permission_denied">Permiso de notificaciones denegado</string>
+    <string name="reminder_channel_name">Recordatorios de estudio</string>
+    <plurals name="reminder_cards_due">
+        <item quantity="one">%d tarjeta pendiente de repaso</item>
+        <item quantity="other">%d tarjetas pendientes de repaso</item>
+    </plurals>
+    <string name="settings_about">Acerca de</string>
+    <string name="about_version">AutoSpanish %1$s</string>
+    <string name="about_code_license">Código de la aplicación: Licencia MIT, por DontKwo.</string>
+    <string name="about_dictionary_license">Diccionario: derivado de English Wiktionary mediante Kaikki.org, bajo licencia CC BY-SA 4.0. Las entradas fueron filtradas y adaptadas para esta aplicación.</string>
+    <string name="about_privacy">Tus palabras y tu progreso permanecen en este teléfono. Sin cuentas, sin anuncios ni analíticas añadidas.</string>
+    <string name="about_mlkit">Esta compilación incluye Google ML Kit para traducción de frases sin conexión y reconocimiento de texto por cámara.</string>
+    <string name="about_source_code">Código fuente</string>
+    <string name="about_dict_license_link">Licencia del diccionario</string>
+</resources>

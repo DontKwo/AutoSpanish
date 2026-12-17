@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Description
@@ -33,6 +35,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.autospanish.app.R
 import com.autospanish.app.export.CsvExporter
 import com.autospanish.app.export.DocxExporter
 import com.autospanish.app.export.PdfExporter
@@ -63,7 +67,11 @@ fun ExportScreen(viewModel: AppViewModel, listId: Long, onBack: () -> Unit) {
                 false
             }
             withContext(Dispatchers.Main) {
-                val msg = if (ok) "Exported ${words.size} words" else "Export failed. The file could not be written."
+                val msg = if (ok) {
+                    context.getString(R.string.export_success, words.size)
+                } else {
+                    context.getString(R.string.export_failure)
+                }
                 Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
             }
         }
@@ -87,32 +95,40 @@ fun ExportScreen(viewModel: AppViewModel, listId: Long, onBack: () -> Unit) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Export") },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") } },
+                title = { Text(stringResource(R.string.export_title)) },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
+                    }
+                },
             )
         },
     ) { padding ->
         Box(modifier = Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
             Column(
-                modifier = Modifier.widthIn(max = Sizes.contentMaxWidth).fillMaxWidth().padding(Dim.d20),
+                modifier = Modifier
+                    .widthIn(max = Sizes.contentMaxWidth)
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(Dim.d20),
                 verticalArrangement = Arrangement.spacedBy(Dim.d12),
             ) {
-                Text("${words.size} words will be exported", style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.export_count_hint, words.size), style = MaterialTheme.typography.bodyMedium)
                 Button(onClick = { csvLauncher.launch("autospanish_export.csv") }, modifier = Modifier.fillMaxWidth()) {
                     Icon(Icons.Filled.TableChart, contentDescription = null, modifier = Modifier.padding(end = Dim.d8))
-                    Text("Export as CSV")
+                    Text(stringResource(R.string.export_csv))
                 }
                 Button(onClick = { quizletLauncher.launch("autospanish_quizlet_import.txt") }, modifier = Modifier.fillMaxWidth()) {
                     Icon(Icons.Filled.Style, contentDescription = null, modifier = Modifier.padding(end = Dim.d8))
-                    Text("Export for Anki or Quizlet (.txt)")
+                    Text(stringResource(R.string.export_quizlet))
                 }
                 Button(onClick = { pdfLauncher.launch("autospanish_export.pdf") }, modifier = Modifier.fillMaxWidth()) {
                     Icon(Icons.Filled.PictureAsPdf, contentDescription = null, modifier = Modifier.padding(end = Dim.d8))
-                    Text("Export as PDF")
+                    Text(stringResource(R.string.export_pdf))
                 }
                 Button(onClick = { docxLauncher.launch("autospanish_export.docx") }, modifier = Modifier.fillMaxWidth()) {
                     Icon(Icons.Filled.Description, contentDescription = null, modifier = Modifier.padding(end = Dim.d8))
-                    Text("Export as DOCX")
+                    Text(stringResource(R.string.export_docx))
                 }
             }
         }

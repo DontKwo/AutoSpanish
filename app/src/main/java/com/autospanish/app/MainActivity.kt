@@ -3,6 +3,7 @@ package com.autospanish.app
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import com.autospanish.app.ui.AppViewModel
 import com.autospanish.app.ui.navigation.AutoSpanishNavGraph
@@ -18,6 +19,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         setContent {
             val darkModeOverride by viewModel.darkModeOverride.collectAsState()

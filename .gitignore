@@ -20,4 +20,6 @@ app/build/
 lint_report*.txt
 scripts/lint_report*.txt
 .lint_cache.json
+__pycache__/
+*.pyc
 

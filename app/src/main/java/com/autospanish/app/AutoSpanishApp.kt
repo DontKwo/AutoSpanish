@@ -22,7 +22,7 @@ class AutoSpanishApp : Application() {
     val mlKitTranslateService by lazy { MlKitTranslateService() }
     val pipeline by lazy { WordGenerationPipeline(dictionaries, mlKitTranslateService) }
     val repository by lazy { Repository(database.wordDao(), database.listDao(), pipeline) }
-    val backupManager by lazy { BackupManager(database) }
+    val backupManager by lazy { BackupManager(database, java.io.File(filesDir, "pre_replace_safety_backup.json")) }
     val settingsDataStore by lazy { SettingsDataStore(this) }
 
     override fun onCreate() {

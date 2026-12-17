@@ -44,6 +44,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.res.stringResource
+import com.autospanish.app.R
 import com.autospanish.app.data.SortMode
 import com.autospanish.app.data.WordEntity
 import com.autospanish.app.study.ReviewRating
@@ -88,15 +90,21 @@ fun FlashcardStudyScreen(viewModel: AppViewModel, source: String, onBack: () -> 
         topBar = {
             TopAppBar(
                 title = { Text(sourceTitle(source, lists)) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") } },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
+                    }
+                },
                 actions = {
-                    IconButton(onClick = { sortMenuExpanded = true }) { Icon(Icons.AutoMirrored.Filled.Sort, contentDescription = "Sort") }
+                    IconButton(onClick = { sortMenuExpanded = true }) {
+                        Icon(Icons.AutoMirrored.Filled.Sort, contentDescription = stringResource(R.string.action_sort))
+                    }
                     DropdownMenu(expanded = sortMenuExpanded, onDismissRequest = { sortMenuExpanded = false }) {
-                        DropdownMenuItem(text = { Text("Most recent") }, onClick = { resetSort(SortMode.RECENT) })
-                        DropdownMenuItem(text = { Text("Oldest") }, onClick = { resetSort(SortMode.OLDEST) })
-                        DropdownMenuItem(text = { Text("Random") }, onClick = { resetSort(SortMode.RANDOM) })
-                        DropdownMenuItem(text = { Text("A-Z (Spanish)") }, onClick = { resetSort(SortMode.ALPHABETICAL_ES) })
-                        DropdownMenuItem(text = { Text("A-Z (English)") }, onClick = { resetSort(SortMode.ALPHABETICAL_EN) })
+                        DropdownMenuItem(text = { Text(stringResource(R.string.sort_recent)) }, onClick = { resetSort(SortMode.RECENT) })
+                        DropdownMenuItem(text = { Text(stringResource(R.string.sort_oldest)) }, onClick = { resetSort(SortMode.OLDEST) })
+                        DropdownMenuItem(text = { Text(stringResource(R.string.sort_random)) }, onClick = { resetSort(SortMode.RANDOM) })
+                        DropdownMenuItem(text = { Text(stringResource(R.string.sort_alpha_es)) }, onClick = { resetSort(SortMode.ALPHABETICAL_ES) })
+                        DropdownMenuItem(text = { Text(stringResource(R.string.sort_alpha_en)) }, onClick = { resetSort(SortMode.ALPHABETICAL_EN) })
                     }
                 },
             )
@@ -110,7 +118,7 @@ fun FlashcardStudyScreen(viewModel: AppViewModel, source: String, onBack: () -> 
                         verticalArrangement = Arrangement.Center,
                     ) {
                         Text(
-                            "Nothing to study here yet.",
+                            stringResource(R.string.study_empty),
                             modifier = Modifier.fillMaxWidth().padding(Dim.d24),
                             textAlign = TextAlign.Center,
                         )
@@ -122,9 +130,9 @@ fun FlashcardStudyScreen(viewModel: AppViewModel, source: String, onBack: () -> 
                         verticalArrangement = Arrangement.Center,
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        Text("Session complete", style = MaterialTheme.typography.titleLarge)
+                        Text(stringResource(R.string.study_session_complete), style = MaterialTheme.typography.titleLarge)
                         Text(
-                            "You reviewed $reviewed of ${words.size} cards.",
+                            stringResource(R.string.study_cards_reviewed, reviewed, words.size),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(top = Dim.d8, bottom = Dim.d16),
@@ -136,8 +144,8 @@ fun FlashcardStudyScreen(viewModel: AppViewModel, source: String, onBack: () -> 
                                 reviewed = 0
                                 finished = false
                                 flipped = false
-                            }) { Text("Study again") }
-                            OutlinedButton(onClick = onBack) { Text("Done") }
+                            }) { Text(stringResource(R.string.study_again)) }
+                            OutlinedButton(onClick = onBack) { Text(stringResource(R.string.action_done)) }
                         }
                     }
                 }
@@ -198,7 +206,7 @@ fun FlashcardStudyScreen(viewModel: AppViewModel, source: String, onBack: () -> 
                                 ) {
                                     Text(text = front, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
                                     Text(
-                                        text = "Tap to see the answer",
+                                        text = stringResource(R.string.study_tap_for_answer),
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         textAlign = TextAlign.Center,
@@ -249,12 +257,12 @@ fun FlashcardStudyScreen(viewModel: AppViewModel, source: String, onBack: () -> 
                                 modifier = Modifier.weight(1f),
                             ) {
                                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null, modifier = Modifier.padding(end = Dim.d8))
-                                Text("Previous")
+                                Text(stringResource(R.string.action_previous))
                             }
                             OutlinedButton(
                                 onClick = ::advance,
                                 modifier = Modifier.weight(1f),
-                            ) { Text("Skip") }
+                            ) { Text(stringResource(R.string.action_skip)) }
                         }
                     }
                 }
@@ -271,20 +279,20 @@ private fun FlashcardRatingBar(onRate: (ReviewRating) -> Unit) {
         if (twoRows) {
             Column(verticalArrangement = Arrangement.spacedBy(Dim.d6)) {
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Dim.d6)) {
-                    RatingButton("Again", outlined = true, modifier = Modifier.weight(1f)) { onRate(ReviewRating.AGAIN) }
-                    RatingButton("Hard", outlined = true, modifier = Modifier.weight(1f)) { onRate(ReviewRating.HARD) }
+                    RatingButton(stringResource(R.string.rating_again), outlined = true, modifier = Modifier.weight(1f)) { onRate(ReviewRating.AGAIN) }
+                    RatingButton(stringResource(R.string.rating_hard), outlined = true, modifier = Modifier.weight(1f)) { onRate(ReviewRating.HARD) }
                 }
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Dim.d6)) {
-                    RatingButton("Good", outlined = false, modifier = Modifier.weight(1f)) { onRate(ReviewRating.GOOD) }
-                    RatingButton("Easy", outlined = false, modifier = Modifier.weight(1f)) { onRate(ReviewRating.EASY) }
+                    RatingButton(stringResource(R.string.rating_good), outlined = false, modifier = Modifier.weight(1f)) { onRate(ReviewRating.GOOD) }
+                    RatingButton(stringResource(R.string.rating_easy), outlined = false, modifier = Modifier.weight(1f)) { onRate(ReviewRating.EASY) }
                 }
             }
         } else {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Dim.d6)) {
-                RatingButton("Again", outlined = true, modifier = Modifier.weight(1f)) { onRate(ReviewRating.AGAIN) }
-                RatingButton("Hard", outlined = true, modifier = Modifier.weight(1f)) { onRate(ReviewRating.HARD) }
-                RatingButton("Good", outlined = false, modifier = Modifier.weight(1f)) { onRate(ReviewRating.GOOD) }
-                RatingButton("Easy", outlined = false, modifier = Modifier.weight(1f)) { onRate(ReviewRating.EASY) }
+                RatingButton(stringResource(R.string.rating_again), outlined = true, modifier = Modifier.weight(1f)) { onRate(ReviewRating.AGAIN) }
+                RatingButton(stringResource(R.string.rating_hard), outlined = true, modifier = Modifier.weight(1f)) { onRate(ReviewRating.HARD) }
+                RatingButton(stringResource(R.string.rating_good), outlined = false, modifier = Modifier.weight(1f)) { onRate(ReviewRating.GOOD) }
+                RatingButton(stringResource(R.string.rating_easy), outlined = false, modifier = Modifier.weight(1f)) { onRate(ReviewRating.EASY) }
             }
         }
     }
