@@ -15,10 +15,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
@@ -155,7 +155,7 @@ private fun SmartReviewCard(due: Int, fresh: Int, onStudySmart: () -> Unit, onLe
                     .background(MaterialTheme.colorScheme.primary, CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(Icons.Filled.AutoAwesome, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary)
+                Icon(Icons.Filled.School, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary)
             }
             Column(modifier = Modifier.padding(start = Dim.d14).weight(1f)) {
                 Text(
@@ -175,11 +175,6 @@ private fun SmartReviewCard(due: Int, fresh: Int, onStudySmart: () -> Unit, onLe
                     }
                     TextButton(onClick = onLearnSmart) {
                         Text(stringResource(R.string.action_learn))
-                        Icon(
-                            Icons.AutoMirrored.Filled.ArrowForward,
-                            contentDescription = null,
-                            modifier = Modifier.size(Dim.d18).padding(start = Dim.d4),
-                        )
                     }
                 }
             }
@@ -287,7 +282,7 @@ private fun ListCard(
                 }
             }
             Icon(
-                Icons.AutoMirrored.Filled.ArrowForward,
+                Icons.AutoMirrored.Filled.KeyboardArrowRight,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(Dim.d18),

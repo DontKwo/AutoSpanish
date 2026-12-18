@@ -6,9 +6,11 @@
 
 **Type a Spanish word. Get a grammar-aware flashcard. Study it offline.**
 
-[![Release](https://img.shields.io/github/v/release/DontKwo/AutoSpanish?style=flat-square)](https://github.com/DontKwo/AutoSpanish/releases/latest) [![CI](https://img.shields.io/github/actions/workflow/status/DontKwo/AutoSpanish/ci.yml?branch=main&style=flat-square)](https://github.com/DontKwo/AutoSpanish/actions/workflows/ci.yml) [![License](https://img.shields.io/github/license/DontKwo/AutoSpanish?style=flat-square)](LICENSE) ![Platform](https://img.shields.io/badge/platform-Android%208%2B-informational?style=flat-square) [![Downloads](https://img.shields.io/github/downloads/DontKwo/AutoSpanish/total?style=flat-square)](https://github.com/DontKwo/AutoSpanish/releases)
+[![Release](https://img.shields.io/github/v/release/DontKwo/AutoSpanish?style=flat-square)](https://github.com/DontKwo/AutoSpanish/releases/latest) [![CI](https://img.shields.io/github/actions/workflow/status/DontKwo/AutoSpanish/ci.yml?branch=main&style=flat-square)](https://github.com/DontKwo/AutoSpanish/actions/workflows/ci.yml) [![License](https://img.shields.io/github/license/DontKwo/AutoSpanish?style=flat-square)](LICENSE) ![Platforms](https://img.shields.io/badge/platforms-Android%20%7C%20Windows%20%7C%20Linux%20%7C%20Web-informational?style=flat-square) [![Downloads](https://img.shields.io/github/downloads/DontKwo/AutoSpanish/total?style=flat-square)](https://github.com/DontKwo/AutoSpanish/releases)
 
-Writing flashcards by hand is slow, and most Spanish apps keep your words on their servers. AutoSpanish looks up what you type in a dictionary stored on your phone, fills in the card with gender, plural, conjugations and warnings, and schedules the reviews. Your lists stay on the device and export to CSV, PDF, DOCX, Anki or Quizlet.
+Writing flashcards by hand is slow, and most Spanish apps keep your words on their servers. AutoSpanish looks up what you type in an offline dictionary on Android, Windows, Linux, or Web, fills in the card with gender, plural, conjugations and warnings, and schedules the reviews. Lists export to CSV, PDF, DOCX, Anki or Quizlet.
+
+**[Try AutoSpanish Studio Live in Your Browser](https://dontkwo.github.io/AutoSpanish/)**, nothing to install.
 
 ---
 
@@ -17,8 +19,10 @@ Writing flashcards by hand is slow, and most Spanish apps keep your words on the
 | Platform | Download | How to Install |
 | :--- | :--- | :--- |
 | **Android** | [AutoSpanish-Android.apk](https://github.com/DontKwo/AutoSpanish/releases/latest/download/AutoSpanish-Android.apk) | [Android APK Guide](docs/APK_INSTALLATION.md) |
+| **Windows** | [AutoSpanish-Windows.exe](https://github.com/DontKwo/AutoSpanish/releases/latest/download/AutoSpanish-Windows.exe) | [Desktop Install Guide](docs/INSTALLATION.md#windows) |
+| **Linux** | [AutoSpanish-Linux.tar.gz](https://github.com/DontKwo/AutoSpanish/releases/latest/download/AutoSpanish-Linux.tar.gz) | [Desktop Install Guide](docs/INSTALLATION.md#linux) |
 
-Android 8.0 or newer on ARM phones and tablets, about 65 MB ([de-Googled FOSS build](docs/APK_INSTALLATION.md#build-without-google-ml-kit) also available). Browse release notes on [All Releases](https://github.com/DontKwo/AutoSpanish/releases/latest).
+Android 8+ (~65 MB, [de-Googled FOSS APK](docs/APK_INSTALLATION.md#build-without-google-ml-kit) also built) and Windows/Linux standalone desktop bundles. Browse [All Releases](https://github.com/DontKwo/AutoSpanish/releases/latest).
 
 ---
 
@@ -79,6 +83,7 @@ Checked against each project's own documentation on 2026-12-15.
 
 ### User Documentation
 - [User Guide](docs/USER_GUIDE.md)
+- [Desktop Installation Guide](docs/INSTALLATION.md)
 - [Android APK Installation Guide](docs/APK_INSTALLATION.md)
 - [Frequently Asked Questions](docs/FAQ.md)
 
@@ -97,13 +102,8 @@ Checked against each project's own documentation on 2026-12-15.
 - [MIT License](LICENSE)
 
 ---
-
 ## Acknowledgement
-
 Free and open source. If you use this code in a project, or build on a modified version, a credit to [DontKwo on GitHub](https://github.com/DontKwo) is much appreciated.
-
----
-
 ## Safety & Disclaimers
 
 - **Official `main` Releases Only**: Download APKs exclusively from [DontKwo/AutoSpanish Releases](https://github.com/DontKwo/AutoSpanish/releases/latest) (`main` branch). Never install forked APK builds unless you are sure they contain no malware; only official `main` releases are maintained by the author, and I make no promises.

@@ -2,10 +2,9 @@
 profile = "strict"
 level = "strict"
 diff_only = true
-disable = [46, 47]
-
-[project]
-single_os = "android"
+disable = [46]
+ui_evidence = "tests/ui_evidence.json"
 
 [ui]
-frameworks = []
+frameworks = ["web"]
+evidence_path = "tests/ui_evidence.json"

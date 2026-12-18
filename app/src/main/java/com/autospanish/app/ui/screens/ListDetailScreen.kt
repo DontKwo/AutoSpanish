@@ -380,6 +380,11 @@ fun ListDetailScreen(
 @Composable
 private fun RenameDialog(currentName: String, onDismiss: () -> Unit, onConfirm: (String) -> Unit) {
     var text by remember { mutableStateOf(currentName) }
+    com.autospanish.app.ui.theme.FocusStageScrim(
+        visible = true,
+        scrimColor = androidx.compose.material3.MaterialTheme.colorScheme.scrim.copy(alpha = 0.52f),
+        onDismiss = onDismiss,
+    ) {}
     androidx.compose.material3.AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.rename_dialog_title)) },

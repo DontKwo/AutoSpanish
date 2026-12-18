@@ -33,6 +33,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import com.autospanish.app.R
+import com.autospanish.app.ui.theme.ConfirmPulseBox
 import com.autospanish.app.ui.theme.Dim
 import com.autospanish.app.ui.theme.Sizes
 import com.autospanish.app.data.PartOfSpeech
@@ -114,15 +115,20 @@ fun WordCard(
         }
     }
 
+    var pulseConfirm by remember(word.id) { mutableStateOf(false) }
+
     if (showEditDialog) {
-        EditWordDialog(
-            word = word,
-            onDismiss = { showEditDialog = false },
-            onSave = { spanishForms, englishMeanings ->
-                onEdit(word.copy(spanish = spanishForms, englishMeanings = englishMeanings))
-                showEditDialog = false
-            },
-        )
+        ConfirmPulseBox(pulseConfirm = pulseConfirm, onResetPulse = { pulseConfirm = false }) {
+            EditWordDialog(
+                word = word,
+                onDismiss = { showEditDialog = false },
+                onSave = { spanishForms, englishMeanings ->
+                    pulseConfirm = true
+                    onEdit(word.copy(spanish = spanishForms, englishMeanings = englishMeanings))
+                    showEditDialog = false
+                },
+            )
+        }
     }
 }
 

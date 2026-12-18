@@ -16,6 +16,9 @@ permissions:
   id-token: write
   attestations: write
 
+env:
+  AITOOLS_REF: 5605573b3e279441ed69ba5f254563c19167073b
+
 jobs:
   lint-and-test:
     runs-on: ubuntu-latest
@@ -32,14 +35,28 @@ jobs:
       - name: Clone ai-dev-tools
         shell: bash
         run: |
-          git clone --no-checkout https://github.com/DontKwo/ai-dev-tools.git "${{ runner.temp }}/_aitools"
-          git -C "${{ runner.temp }}/_aitools" checkout ec16ecaabe532d93129e2e6332d7e21089b81e34
+          git init -q "${{ runner.temp }}/_aitools"
+          git -C "${{ runner.temp }}/_aitools" fetch -q --depth 1 https://github.com/DontKwo/ai-dev-tools.git "$AITOOLS_REF"
+          git -C "${{ runner.temp }}/_aitools" checkout -q FETCH_HEAD
 
       - name: Setup Java JDK 17
         uses: actions/setup-java@v6
         with:
           distribution: "temurin"
           java-version: "17"
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Test Python Tools and Build Web UI
+        run: |
+          uv run --no-project python -m unittest tools/test_export_web_dictionary.py tests/test_desktop_server.py
+          cd web
+          npm ci
+          npm test
+          npm run build
 
       - name: Run Strict Linter and Link Check
         shell: bash
@@ -222,8 +239,117 @@ jobs:
             smoke_logcat.txt
             smoke_demo.mp4
 
+  build-windows:
+    needs: lint-and-test
+    runs-on: windows-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+
+      - name: Setup Python and Node.js
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Build Windows Desktop Executable
+        run: |
+          cd web
+          npm ci
+          npm run build
+          cd ..
+          python -m pip install --upgrade pip pyinstaller pywebview pillow
+          pyinstaller --noconfirm --clean --onefile --windowed --name AutoSpanish-Windows --icon assets/icon.ico --add-data "web/dist;web_dist" --add-data "app/src/main/assets;assets" desktop/autospanish_desktop.py
+          .\dist\AutoSpanish-Windows.exe --self-test
+
+      - name: Upload Windows Artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: windows-package
+          path: dist/AutoSpanish-Windows.exe
+
+  build-linux:
+    needs: lint-and-test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+
+      - name: Setup Python and Node.js
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Build Linux Desktop Binary
+        run: |
+          cd web
+          npm ci
+          npm run build
+          cd ..
+          python -m pip install --upgrade pip pyinstaller
+          pyinstaller --noconfirm --clean --onefile --name AutoSpanish-Linux --add-data "web/dist:web_dist" --add-data "app/src/main/assets:assets" desktop/autospanish_desktop.py
+          ./dist/AutoSpanish-Linux --self-test
+          tar -C dist -czf AutoSpanish-Linux.tar.gz AutoSpanish-Linux
+
+      - name: Upload Linux Artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: linux-package
+          path: AutoSpanish-Linux.tar.gz
+
+  deploy-pages:
+    name: Deploy Live Web Studio to GitHub Pages
+    needs: lint-and-test
+    if: ((github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch') && github.actor != 'github-actions[bot]'
+    permissions:
+      pages: write
+      id-token: write
+      contents: read
+      actions: read
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+
+      - name: Setup uv and Node.js
+        uses: astral-sh/setup-uv@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Build Sharded Dictionary and Live Web Bundle
+        run: |
+          uv run --no-project python tools/export_web_dictionary.py
+          cd web
+          npm ci
+          npm run build
+          cp ../assets/icon.png dist/icon.png
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v6
+
+      - name: Upload Pages Artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: web/dist
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
+
   release:
-    needs: [lint-and-test, build-android]
+    needs: [lint-and-test, build-android, build-windows, build-linux]
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
     permissions:
       contents: write
@@ -243,6 +369,8 @@ jobs:
         run: |
           mkdir -p release-dist
           find artifacts/android-package -type f -exec cp {} release-dist/ \;
+          cp artifacts/windows-package/AutoSpanish-Windows.exe release-dist/
+          cp artifacts/linux-package/AutoSpanish-Linux.tar.gz release-dist/
 
       - name: Compute SHA-256 Checksums
         run: (cd release-dist && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt)
@@ -315,8 +443,9 @@ jobs:
       - name: Clone ai-dev-tools
         shell: bash
         run: |
-          git clone --no-checkout https://github.com/DontKwo/ai-dev-tools.git "${{ runner.temp }}/_aitools"
-          git -C "${{ runner.temp }}/_aitools" checkout ec16ecaabe532d93129e2e6332d7e21089b81e34
+          git init -q "${{ runner.temp }}/_aitools"
+          git -C "${{ runner.temp }}/_aitools" fetch -q --depth 1 https://github.com/DontKwo/ai-dev-tools.git "$AITOOLS_REF"
+          git -C "${{ runner.temp }}/_aitools" checkout -q FETCH_HEAD
 
       - name: Render and Sync Compose Screenshots
         run: |
