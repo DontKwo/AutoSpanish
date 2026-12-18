@@ -44,6 +44,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.autospanish.app.R
+import com.autospanish.app.ui.theme.FocusStageScrim
 import com.autospanish.app.export.RestoreResult
 import com.autospanish.app.ui.AppViewModel
 import com.autospanish.app.ui.theme.Dim
@@ -146,18 +147,19 @@ fun BackupScreen(viewModel: AppViewModel, onBack: () -> Unit) {
                     Text(stringResource(R.string.backup_restore))
                 }
                 if (canUndoReplaceAll) {
-                    OutlinedButton(
-                        onClick = {
-                            isBusy = true
-                            viewModel.undoReplaceBackup { res ->
-                                isBusy = false
-                                val msg = when (res) {
-                                    is RestoreResult.Restored -> context.getString(R.string.backup_safety_restored, res.words, res.lists)
-                                    RestoreResult.Rejected -> context.getString(R.string.backup_no_safety_copy)
-                                }
-                                Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
+                    val triggerUndo = {
+                        isBusy = true
+                        viewModel.undoReplaceBackup { res ->
+                            isBusy = false
+                            val msg = when (res) {
+                                is RestoreResult.Restored -> context.getString(R.string.backup_safety_restored, res.words, res.lists)
+                                RestoreResult.Rejected -> context.getString(R.string.backup_no_safety_copy)
                             }
-                        },
+                            Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
+                        }
+                    }
+                    OutlinedButton(
+                        onClick = triggerUndo,
                         enabled = !isBusy,
                         modifier = Modifier.fillMaxWidth(),
                     ) {
@@ -169,6 +171,7 @@ fun BackupScreen(viewModel: AppViewModel, onBack: () -> Unit) {
     }
 
     pendingRestoreUri?.let { uri ->
+        FocusStageScrim(visible = true, scrimColor = MaterialTheme.colorScheme.scrim.copy(alpha = 0.52f), onDismiss = { pendingRestoreUri = null }) {}
         AlertDialog(
             onDismissRequest = { pendingRestoreUri = null },
             title = { Text(stringResource(R.string.backup_dialog_restore_title)) },

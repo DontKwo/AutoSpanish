@@ -53,6 +53,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.autospanish.app.DistributionInfo
 import com.autospanish.app.R
+import com.autospanish.app.ui.theme.FocusStageScrim
 import com.autospanish.app.ui.theme.Dim
 import com.autospanish.app.ui.theme.Sizes
 import com.autospanish.app.data.TranslationDirection
@@ -306,6 +307,7 @@ fun AddWordScreen(
     }
 
     pendingAmbiguousWord?.let { word ->
+        FocusStageScrim(visible = true, scrimColor = MaterialTheme.colorScheme.scrim.copy(alpha = 0.52f), onDismiss = { pendingAmbiguousWord = null }) {}
         AlertDialog(
             onDismissRequest = { pendingAmbiguousWord = null },
             title = { Text(stringResource(R.string.add_word_ambiguous_title)) },

@@ -9,6 +9,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.autospanish.app.R
+import com.autospanish.app.ui.theme.FocusStageScrim
 
 @Composable
 fun ConfirmDialog(
@@ -18,6 +19,7 @@ fun ConfirmDialog(
     onDismiss: () -> Unit,
     onConfirm: () -> Unit,
 ) {
+    FocusStageScrim(visible = true, scrimColor = MaterialTheme.colorScheme.scrim.copy(alpha = 0.52f), onDismiss = onDismiss) {}
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },

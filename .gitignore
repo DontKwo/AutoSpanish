@@ -22,4 +22,8 @@ scripts/lint_report*.txt
 .lint_cache.json
 __pycache__/
 *.pyc
+web/node_modules/
+web/dist/
+web/public/
+dist-release/
 

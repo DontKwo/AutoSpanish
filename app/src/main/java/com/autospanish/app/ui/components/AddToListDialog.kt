@@ -11,6 +11,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Tab
@@ -26,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.autospanish.app.R
 import com.autospanish.app.ui.theme.Dim
+import com.autospanish.app.ui.theme.FocusStageScrim
 import com.autospanish.app.data.WordEntity
 import com.autospanish.app.data.WordListEntity
 
@@ -57,6 +59,7 @@ fun AddToListDialog(
         if (query.isBlank()) otherLists else otherLists.filter { it.name.contains(query, ignoreCase = true) }
     }
 
+    FocusStageScrim(visible = true, scrimColor = MaterialTheme.colorScheme.scrim.copy(alpha = 0.52f), onDismiss = onDismiss) {}
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.list_add_to_this)) },
