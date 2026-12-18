@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 import argparse
+from collections import OrderedDict
+from functools import lru_cache
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import importlib
 import json
+import os
 from pathlib import Path
 import sqlite3
 import sys
@@ -14,6 +17,25 @@ import threading
 import unicodedata
 import urllib.parse
 import webbrowser
+
+_CACHE_LOCK = threading.Lock()
+_QUERY_CACHE: OrderedDict[tuple[str, int, str, int], list[dict[str, object]]] = OrderedDict()
+_QUERY_CACHE_MAX = 512
+
+_ENTRY_COLS = (
+    "e.id, e.spanish, e.spanish_lower, e.unaccented_spanish, e.pos, "
+    "e.english_json, e.gender, e.plural_form, e.feminine_form, "
+    "e.masculine_form, e.invariable, e.conjugation_json, "
+    "e.synonyms_json, e.examples_json"
+)
+_SQL_EXACT = f"SELECT {_ENTRY_COLS} FROM entries e WHERE e.unaccented_spanish = ? LIMIT ?"
+_SQL_INFL = f"SELECT {_ENTRY_COLS} FROM inflections i JOIN entries e ON e.id = i.entry_id WHERE i.unaccented_form = ? LIMIT ?"
+_SQL_EN = f"SELECT {_ENTRY_COLS} FROM english_index g JOIN entries e ON e.id = g.entry_id WHERE g.gloss_key = ? LIMIT ?"
+_SQL_PREF_ES = f"SELECT {_ENTRY_COLS} FROM entries e WHERE e.unaccented_spanish >= ? AND e.unaccented_spanish < ? LIMIT ?"
+_SQL_PREF_EN = (
+    f"SELECT {_ENTRY_COLS} FROM english_index g JOIN entries e ON e.id = g.entry_id "
+    "WHERE g.gloss_key >= ? AND g.gloss_key < ? LIMIT ?"
+)
 
 HOST = "127.0.0.1"
 
@@ -27,10 +49,16 @@ ALLOWED_ASSETS = {
 }
 
 
+@lru_cache(maxsize=2048)
 def strip_accents(text: str) -> str:
     """Fold Spanish diacritics into lowercase ASCII for indexed lookup."""
     decomposed = unicodedata.normalize("NFKD", text)
     return "".join(ch for ch in decomposed if not unicodedata.combining(ch)).lower().strip()
+
+
+def _prefix_upper_bound(token: str) -> str:
+    """Compute exclusive lexicographic upper bound for B-Tree prefix range scans."""
+    return token[:-1] + chr(ord(token[-1]) + 1)
 
 
 def resolve_bundle_paths() -> tuple[Path, Path]:
@@ -69,83 +97,52 @@ def _row_to_entry(row: tuple[object, ...]) -> dict[str, object]:
 def query_dictionary(db_path: Path, raw_query: str, limit: int = 25) -> list[dict[str, object]]:
     """Search Spanish headwords, inflections, and English glosses offline."""
     token = strip_accents(raw_query)
-    if not token or not db_path.is_file():
+    if not token:
+        return []
+    try:
+        mtime_ns = os.stat(db_path).st_mtime_ns
+    except OSError:
         return []
 
-    conn = sqlite3.connect(str(db_path))
+    cache_key = (str(db_path), mtime_ns, token, limit)
+    with _CACHE_LOCK:
+        hit = _QUERY_CACHE.get(cache_key)
+        if hit is not None:
+            _QUERY_CACHE.move_to_end(cache_key)
+            return hit
+
+    conn = sqlite3.connect(f"{db_path.resolve().as_uri()}?mode=ro", uri=True)
     try:
         seen: set[int] = set()
         out: list[dict[str, object]] = []
-
-        def collect(rows: list[tuple[object, ...]]) -> None:
-            for row in rows:
+        upper = _prefix_upper_bound(token)
+        queries: tuple[tuple[str, tuple[str, ...]], ...] = (
+            (_SQL_EXACT, (token,)),
+            (_SQL_INFL, (token,)),
+            (_SQL_EN, (token,)),
+            (_SQL_PREF_ES, (token, upper)),
+            (_SQL_PREF_EN, (token, upper)),
+        )
+        for sql, params in queries:
+            if len(out) >= limit:
+                break
+            for row in conn.execute(sql, (*params, limit)):
                 eid = int(str(row[0]))
                 if eid not in seen:
                     seen.add(eid)
                     out.append(_row_to_entry(row))
                     if len(out) >= limit:
-                        return
-
-        collect(
-            conn.execute(
-                "SELECT e.id, e.spanish, e.spanish_lower, e.unaccented_spanish, e.pos, "
-                "e.english_json, e.gender, e.plural_form, e.feminine_form, "
-                "e.masculine_form, e.invariable, e.conjugation_json, "
-                "e.synonyms_json, e.examples_json "
-                "FROM entries e WHERE e.unaccented_spanish = ? LIMIT ?",
-                (token, limit),
-            ).fetchall()
-        )
-        if len(out) < limit:
-            collect(
-                conn.execute(
-                    "SELECT e.id, e.spanish, e.spanish_lower, e.unaccented_spanish, e.pos, "
-                    "e.english_json, e.gender, e.plural_form, e.feminine_form, "
-                    "e.masculine_form, e.invariable, e.conjugation_json, "
-                    "e.synonyms_json, e.examples_json "
-                    "FROM inflections i JOIN entries e ON e.id = i.entry_id "
-                    "WHERE i.unaccented_form = ? LIMIT ?",
-                    (token, limit),
-                ).fetchall()
-            )
-        if len(out) < limit:
-            collect(
-                conn.execute(
-                    "SELECT e.id, e.spanish, e.spanish_lower, e.unaccented_spanish, e.pos, "
-                    "e.english_json, e.gender, e.plural_form, e.feminine_form, "
-                    "e.masculine_form, e.invariable, e.conjugation_json, "
-                    "e.synonyms_json, e.examples_json "
-                    "FROM english_index g JOIN entries e ON e.id = g.entry_id "
-                    "WHERE g.gloss_key = ? LIMIT ?",
-                    (token, limit),
-                ).fetchall()
-            )
-        if len(out) < limit:
-            collect(
-                conn.execute(
-                    "SELECT e.id, e.spanish, e.spanish_lower, e.unaccented_spanish, e.pos, "
-                    "e.english_json, e.gender, e.plural_form, e.feminine_form, "
-                    "e.masculine_form, e.invariable, e.conjugation_json, "
-                    "e.synonyms_json, e.examples_json "
-                    "FROM entries e WHERE e.unaccented_spanish LIKE ? LIMIT ?",
-                    (f"{token}%", limit),
-                ).fetchall()
-            )
-        if len(out) < limit:
-            collect(
-                conn.execute(
-                    "SELECT e.id, e.spanish, e.spanish_lower, e.unaccented_spanish, e.pos, "
-                    "e.english_json, e.gender, e.plural_form, e.feminine_form, "
-                    "e.masculine_form, e.invariable, e.conjugation_json, "
-                    "e.synonyms_json, e.examples_json "
-                    "FROM english_index g JOIN entries e ON e.id = g.entry_id "
-                    "WHERE g.gloss_key LIKE ? LIMIT ?",
-                    (f"{token}%", limit),
-                ).fetchall()
-            )
-        return out[:limit]
+                        break
     finally:
         conn.close()
+
+    result = out[:limit]
+    with _CACHE_LOCK:
+        _QUERY_CACHE[cache_key] = result
+        _QUERY_CACHE.move_to_end(cache_key)
+        if len(_QUERY_CACHE) > _QUERY_CACHE_MAX:
+            _QUERY_CACHE.popitem(last=False)
+    return result
 
 
 MIME_TYPES = {
@@ -189,15 +186,17 @@ def create_server(web_dir: Path, assets_dir: Path, port: int = 0) -> ThreadingHT
     db_path = assets_dir / "dictionary.db"
     static_blobs = _load_static_blobs(web_dir)
     asset_blobs = _load_asset_blobs(assets_dir)
+    health_body = json.dumps({"ok": True, "db": db_path.is_file()}).encode("utf-8")
+    lookup_cache: OrderedDict[str, bytes] = OrderedDict()
+    lookup_lock = threading.Lock()
 
     class RequestHandler(BaseHTTPRequestHandler):
         def log_message(self, format: str, *args: object) -> None:
             return
 
-        def _send_json(self, status: HTTPStatus, payload: object) -> None:
-            body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+        def _send_bytes(self, status: HTTPStatus, body: bytes, mime_type: str) -> None:
             self.send_response(status)
-            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Type", mime_type)
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
             self.wfile.write(body)
@@ -207,24 +206,34 @@ def create_server(web_dir: Path, assets_dir: Path, port: int = 0) -> ThreadingHT
             path = parsed.path
 
             if path == "/api/health":
-                self._send_json(HTTPStatus.OK, {"ok": True, "db": db_path.is_file()})
+                self._send_bytes(HTTPStatus.OK, health_body, "application/json; charset=utf-8")
                 return
 
             if path == "/api/lookup":
                 params = urllib.parse.parse_qs(parsed.query)
                 query = params.get("q", [""])[0]
-                self._send_json(HTTPStatus.OK, {"results": query_dictionary(db_path, query)})
+                token = strip_accents(query)
+                with lookup_lock:
+                    cached_body = lookup_cache.get(token)
+                    if cached_body is not None:
+                        lookup_cache.move_to_end(token)
+                if cached_body is None:
+                    cached_body = json.dumps(
+                        {"results": query_dictionary(db_path, query)},
+                        ensure_ascii=False,
+                    ).encode("utf-8")
+                    with lookup_lock:
+                        lookup_cache[token] = cached_body
+                        if len(lookup_cache) > _QUERY_CACHE_MAX:
+                            lookup_cache.popitem(last=False)
+                self._send_bytes(HTTPStatus.OK, cached_body, "application/json; charset=utf-8")
                 return
 
             if path.startswith("/assets/"):
                 name = path.removeprefix("/assets/")
                 asset_data = asset_blobs.get(name)
                 if asset_data is not None:
-                    self.send_response(HTTPStatus.OK)
-                    self.send_header("Content-Type", "application/json; charset=utf-8")
-                    self.send_header("Content-Length", str(len(asset_data)))
-                    self.end_headers()
-                    self.wfile.write(asset_data)
+                    self._send_bytes(HTTPStatus.OK, asset_data, "application/json; charset=utf-8")
                     return
 
             rel = "index.html" if path in ("", "/") else path.lstrip("/")
@@ -234,11 +243,7 @@ def create_server(web_dir: Path, assets_dir: Path, port: int = 0) -> ThreadingHT
                 return
 
             data, mime_type = entry
-            self.send_response(HTTPStatus.OK)
-            self.send_header("Content-Type", mime_type)
-            self.send_header("Content-Length", str(len(data)))
-            self.end_headers()
-            self.wfile.write(data)
+            self._send_bytes(HTTPStatus.OK, data, mime_type)
 
     return ThreadingHTTPServer((HOST, port), RequestHandler)
 
