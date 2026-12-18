@@ -68,9 +68,15 @@ class DesktopServerTest(unittest.TestCase):
             thread.start()
             try:
                 base = f"http://127.0.0.1:{srv.server_address[1]}"
+                with urllib.request.urlopen(f"{base}/api/health", timeout=5) as resp:
+                    health = json.loads(resp.read().decode("utf-8"))
+                self.assertTrue(health["ok"])
                 with urllib.request.urlopen(f"{base}/api/lookup?q=hablar", timeout=5) as resp:
                     data = json.loads(resp.read().decode("utf-8"))
                 self.assertEqual(data["results"][0]["spanish"], "hablar")
+                with urllib.request.urlopen(f"{base}/api/lookup?q=hablar", timeout=5) as resp:
+                    cached = json.loads(resp.read().decode("utf-8"))
+                self.assertEqual(cached["results"][0]["spanish"], "hablar")
                 with urllib.request.urlopen(f"{base}/assets/core_words.json", timeout=5) as resp:
                     core = json.loads(resp.read().decode("utf-8"))
                 self.assertEqual(core[0]["spanish"], "casa")

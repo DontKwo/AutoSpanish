@@ -15,9 +15,22 @@ interface ShardPayload {
   entries?: DictionaryEntry[];
   inflections?: Record<string, DictionaryEntry[]>;
   english?: Record<string, DictionaryEntry[]>;
+  exactByUnaccented?: Map<string, DictionaryEntry[]>;
 }
 
 const shardCache = new Map<string, ShardPayload>();
+const queryCache = new Map<string, DictionaryEntry[]>();
+let desktopApiProbe: Promise<boolean> | null = null;
+
+async function hasDesktopApi(setLoading?: (busy: boolean) => void): Promise<boolean> {
+  if (desktopApiProbe) {
+    return desktopApiProbe;
+  }
+  desktopApiProbe = fetchJson<{ ok?: boolean }>("./api/health", {}, setLoading).then((res) =>
+    Boolean(res.ok),
+  );
+  return desktopApiProbe;
+}
 
 async function fetchJson<T>(url: string, fallback: T, setLoading?: (busy: boolean) => void): Promise<T> {
   setLoading?.(true);
@@ -53,6 +66,16 @@ async function loadShard(token: string, setLoading?: (busy: boolean) => void): P
     return cached;
   }
   const payload = await fetchJson<ShardPayload>(`./dict/${sid}.json`, {}, setLoading);
+  const exactMap = new Map<string, DictionaryEntry[]>();
+  for (const entry of payload.entries ?? []) {
+    const bucket = exactMap.get(entry.unaccented);
+    if (bucket) {
+      bucket.push(entry);
+    } else {
+      exactMap.set(entry.unaccented, [entry]);
+    }
+  }
+  payload.exactByUnaccented = exactMap;
   shardCache.set(sid, payload);
   return payload;
 }
@@ -66,16 +89,24 @@ export async function searchOfflineDictionary(
     return [];
   }
 
-  try {
-    const desktopResp = await fetch(`./api/lookup?q=${encodeURIComponent(query)}`);
-    if (desktopResp.ok) {
-      const parsed = (await desktopResp.json()) as { results?: DictionaryEntry[] };
-      if (Array.isArray(parsed.results) && parsed.results.length > 0) {
-        return parsed.results;
+  const cachedHits = queryCache.get(token);
+  if (cachedHits) {
+    return cachedHits;
+  }
+
+  if (await hasDesktopApi()) {
+    try {
+      const desktopResp = await fetch(`./api/lookup?q=${encodeURIComponent(query)}`);
+      if (desktopResp.ok) {
+        const parsed = (await desktopResp.json()) as { results?: DictionaryEntry[] };
+        if (Array.isArray(parsed.results) && parsed.results.length > 0) {
+          queryCache.set(token, parsed.results);
+          return parsed.results;
+        }
       }
+    } catch {
+      /* Static web mode uses sharded assets when desktop SQLite API is absent. */
     }
-  } catch {
-    /* Static web mode uses sharded assets when desktop SQLite API is absent. */
   }
 
   const hits = new Map<number, DictionaryEntry>();
@@ -86,8 +117,8 @@ export async function searchOfflineDictionary(
   };
 
   const shard = await loadShard(token);
-  for (const entry of shard.entries ?? []) {
-    if (entry.unaccented === token) addEntry(entry);
+  for (const entry of shard.exactByUnaccented?.get(token) ?? []) {
+    addEntry(entry);
   }
   for (const entry of shard.inflections?.[token] ?? []) {
     addEntry(entry);
@@ -134,5 +165,9 @@ export async function searchOfflineDictionary(
     });
   }
 
-  return Array.from(hits.values()).slice(0, 25);
+  const out = Array.from(hits.values()).slice(0, 25);
+  if (assets.coreWords.length > 0 || (shard.entries?.length ?? 0) > 0) {
+    queryCache.set(token, out);
+  }
+  return out;
 }

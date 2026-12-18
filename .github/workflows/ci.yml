@@ -17,7 +17,7 @@ permissions:
   attestations: write
 
 env:
-  AITOOLS_REF: 5605573b3e279441ed69ba5f254563c19167073b
+  AITOOLS_REF: 39794340f908eac09a370ee96d55db7fd3cc276e
 
 jobs:
   lint-and-test:
@@ -262,7 +262,7 @@ jobs:
           npm run build
           cd ..
           python -m pip install --upgrade pip pyinstaller pywebview pillow
-          pyinstaller --noconfirm --clean --onefile --windowed --name AutoSpanish-Windows --icon assets/icon.ico --add-data "web/dist;web_dist" --add-data "app/src/main/assets;assets" desktop/autospanish_desktop.py
+          pyinstaller --noconfirm --clean --onefile --windowed --name AutoSpanish-Windows --icon assets/icon.ico --exclude-module pytest --exclude-module tkinter --exclude-module pydoc_data --exclude-module pydoc --add-data "web/dist;web_dist" --add-data "app/src/main/assets;assets" desktop/autospanish_desktop.py
           .\dist\AutoSpanish-Windows.exe --self-test
 
       - name: Upload Windows Artifact
@@ -294,7 +294,7 @@ jobs:
           npm run build
           cd ..
           python -m pip install --upgrade pip pyinstaller
-          pyinstaller --noconfirm --clean --onefile --name AutoSpanish-Linux --add-data "web/dist:web_dist" --add-data "app/src/main/assets:assets" desktop/autospanish_desktop.py
+          pyinstaller --noconfirm --clean --onefile --name AutoSpanish-Linux --exclude-module pytest --exclude-module tkinter --exclude-module pydoc_data --exclude-module pydoc --add-data "web/dist:web_dist" --add-data "app/src/main/assets:assets" desktop/autospanish_desktop.py
           ./dist/AutoSpanish-Linux --self-test
           tar -C dist -czf AutoSpanish-Linux.tar.gz AutoSpanish-Linux
 
@@ -338,6 +338,8 @@ jobs:
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v6
+        with:
+          enablement: true
 
       - name: Upload Pages Artifact
         uses: actions/upload-pages-artifact@v5
@@ -350,7 +352,7 @@ jobs:
 
   release:
     needs: [lint-and-test, build-android, build-windows, build-linux]
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    if: ((github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))) || github.event_name == 'workflow_dispatch') && github.actor != 'github-actions[bot]'
     permissions:
       contents: write
       id-token: write
@@ -359,6 +361,9 @@ jobs:
     steps:
       - name: Checkout Code
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          fetch-tags: true
 
       - name: Download Release Artifacts
         uses: actions/download-artifact@v8
@@ -406,6 +411,18 @@ jobs:
       - name: Empty Release Body Fallback
         if: hashFiles('CHANGELOG.md', 'docs/CHANGELOG.md') == ''
         run: touch RELEASE_BODY.md
+
+      - name: Tag Commit on Main
+        if: github.ref == 'refs/heads/main' && !startsWith(github.ref, 'refs/tags/')
+        env:
+          TAG: ${{ needs.lint-and-test.outputs.tag }}
+        run: |
+          if ! git rev-parse "refs/tags/$TAG" >/dev/null 2>&1; then
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git tag -a "$TAG" -m "Release $TAG"
+            git push origin "refs/tags/$TAG"
+          fi
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v3
