@@ -25,5 +25,8 @@ __pycache__/
 web/node_modules/
 web/dist/
 web/public/
+web/src/wasm/
+target/
 dist-release/
+src-tauri/gen/
 

@@ -9,6 +9,7 @@ import java.io.File
 import java.io.InputStreamReader
 import java.lang.reflect.Type
 import java.nio.ByteBuffer
+import uniffi.spanish_uniffi.uniffiGlossVariants
 
 /** Strips a leading "to " infinitive marker, e.g. "to eat" -> "eat"; otherwise returns the input unchanged. */
 fun stripToPrefix(gloss: String): String {
@@ -16,20 +17,8 @@ fun stripToPrefix(gloss: String): String {
     return if (trimmed.startsWith("to ", ignoreCase = true)) trimmed.substring(3) else trimmed
 }
 
-/** Strips trailing question marks, exclamation marks, or periods. */
-private fun stripTrailingPunctuation(gloss: String): String = gloss.trim().trimEnd('?', '!', '.').trim()
-
-private val ALTERNATIVE_SEPARATOR = Regex("""\s+/\s+|\s+\bor\b\s+""")
-
-/** Expands a dictionary gloss into lowercase forms for matching. */
-fun glossVariants(gloss: String): Set<String> {
-    val trimmed = gloss.trim()
-    val parts = trimmed.split(ALTERNATIVE_SEPARATOR).map { it.trim() }.filter { it.isNotEmpty() }
-    return (listOf(trimmed) + parts)
-        .flatMap { listOf(it, stripToPrefix(it), stripTrailingPunctuation(it)) }
-        .map { it.lowercase() }
-        .toSet()
-}
+/** Expands a dictionary gloss into lowercase forms via spanish-uniffi. */
+fun glossVariants(gloss: String): Set<String> = uniffiGlossVariants(gloss).toSet()
 
 /** Strips a Spanish reflexive infinitive suffix, e.g. "casarse" -> "casar"; otherwise null. */
 private fun stripReflexiveSuffix(word: String): String? {

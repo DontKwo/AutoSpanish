@@ -1,15 +1,6 @@
-import {
-  type CoreWord,
-  type DictionaryEntry,
-  type FalseFriend,
-  type GrammarAssets,
-  type IrregularVerbSpec,
-  type PrepositionPairing,
-  type RegionalVariant,
-  type SerEstarEntry,
-  shardIdForToken,
-  stripAccents,
-} from "./spanishEngine";
+import { wasm_resolve_sense } from "@autospanish/wasm";
+import { shardIdForToken, stripAccents } from "./spanishEngine";
+import type { DictionaryEntry, TauriWindow } from "./types";
 
 interface ShardPayload {
   entries?: DictionaryEntry[];
@@ -18,54 +9,68 @@ interface ShardPayload {
   exactByUnaccented?: Map<string, DictionaryEntry[]>;
 }
 
-const shardCache = new Map<string, ShardPayload>();
-const queryCache = new Map<string, DictionaryEntry[]>();
-let desktopApiProbe: Promise<boolean> | null = null;
-
-async function hasDesktopApi(setLoading?: (busy: boolean) => void): Promise<boolean> {
-  if (desktopApiProbe) {
-    return desktopApiProbe;
-  }
-  desktopApiProbe = fetchJson<{ ok?: boolean }>("./api/health", {}, setLoading).then((res) =>
-    Boolean(res.ok),
-  );
-  return desktopApiProbe;
+interface CoreWord {
+  spanish: string;
+  english: string[];
+  pos: string;
 }
 
-async function fetchJson<T>(url: string, fallback: T, setLoading?: (busy: boolean) => void): Promise<T> {
-  setLoading?.(true);
+const shardCache = new Map<string, ShardPayload>();
+const queryCache = new Map<string, DictionaryEntry[]>();
+let coreWordsCache: Promise<CoreWord[]> | null = null;
+
+export function hasTauriDesktop(): boolean {
+  return typeof window !== "undefined" && Boolean((window as TauriWindow).__TAURI_INTERNALS__?.invoke);
+}
+
+async function callTauri<T>(method: string, params: Record<string, unknown>): Promise<T | null> {
+  const tauri = (window as TauriWindow).__TAURI_INTERNALS__;
+  if (!tauri?.invoke) {
+    return null;
+  }
+  const raw = await tauri.invoke("spanish_api", {
+    method,
+    paramsJson: JSON.stringify(params),
+  });
+  return JSON.parse(raw) as T;
+}
+
+async function fetchJson<T>(
+  url: string,
+  fallback: T,
+  onLoading?: (busy: boolean) => void,
+): Promise<T> {
+  onLoading?.(true);
   try {
     const resp = await fetch(url);
     if (!resp.ok) {
-      return fallback;
+      throw new Error(`HTTP ${resp.status} for ${url}`);
     }
     return (await resp.json()) as T;
-  } catch {
+  } catch (err: unknown) {
+    if (err instanceof Error) {
+      return fallback;
+    }
     return fallback;
   } finally {
-    setLoading?.(false);
+    onLoading?.(false);
   }
 }
 
-export async function loadGrammarAssets(): Promise<GrammarAssets> {
-  const [coreWords, falseFriends, irregularVerbs, pairings, regional, serEstar] = await Promise.all([
-    fetchJson<CoreWord[]>("./assets/core_words.json", []),
-    fetchJson<FalseFriend[]>("./assets/false_friends.json", []),
-    fetchJson<Record<string, IrregularVerbSpec>>("./assets/irregular_verbs.json", {}),
-    fetchJson<PrepositionPairing[]>("./assets/preposition_pairings.json", []),
-    fetchJson<RegionalVariant[]>("./assets/regional_variants.json", []),
-    fetchJson<SerEstarEntry[]>("./assets/ser_estar_adjectives.json", []),
-  ]);
-  return { coreWords, falseFriends, irregularVerbs, pairings, regional, serEstar };
+export async function loadCoreWords(onLoading?: (busy: boolean) => void): Promise<CoreWord[]> {
+  if (!coreWordsCache) {
+    coreWordsCache = fetchJson<CoreWord[]>("./assets/core_words.json", [], onLoading);
+  }
+  return coreWordsCache;
 }
 
-async function loadShard(token: string, setLoading?: (busy: boolean) => void): Promise<ShardPayload> {
+async function loadShard(token: string, onLoading?: (busy: boolean) => void): Promise<ShardPayload> {
   const sid = shardIdForToken(token);
   const cached = shardCache.get(sid);
   if (cached) {
     return cached;
   }
-  const payload = await fetchJson<ShardPayload>(`./dict/${sid}.json`, {}, setLoading);
+  const payload = await fetchJson<ShardPayload>(`./dict/${sid}.json`, {}, onLoading);
   const exactMap = new Map<string, DictionaryEntry[]>();
   for (const entry of payload.entries ?? []) {
     const bucket = exactMap.get(entry.unaccented);
@@ -82,9 +87,10 @@ async function loadShard(token: string, setLoading?: (busy: boolean) => void): P
 
 export async function searchOfflineDictionary(
   query: string,
-  assets: GrammarAssets,
+  onLoading?: (busy: boolean) => void,
 ): Promise<DictionaryEntry[]> {
-  const token = stripAccents(query);
+  const trimmed = query.trim();
+  const token = stripAccents(trimmed);
   if (!token) {
     return [];
   }
@@ -94,18 +100,42 @@ export async function searchOfflineDictionary(
     return cachedHits;
   }
 
-  if (await hasDesktopApi()) {
-    try {
-      const desktopResp = await fetch(`./api/lookup?q=${encodeURIComponent(query)}`);
-      if (desktopResp.ok) {
-        const parsed = (await desktopResp.json()) as { results?: DictionaryEntry[] };
-        if (Array.isArray(parsed.results) && parsed.results.length > 0) {
-          queryCache.set(token, parsed.results);
-          return parsed.results;
-        }
-      }
-    } catch {
-      /* Static web mode uses sharded assets when desktop SQLite API is absent. */
+  if (hasTauriDesktop()) {
+    const desktopResp = await callTauri<{
+      ok?: boolean;
+      entries?: Array<{
+        spanish: string;
+        english: string[];
+        pos: string;
+        gender?: string | null;
+        pluralForm?: string | null;
+        feminineForm?: string | null;
+        masculineForm?: string | null;
+        invariable?: boolean;
+        conjugationTable?: Record<string, string[]>;
+        synonyms?: string[];
+        exampleSentences?: string[];
+      }>;
+    }>("search_prefix", { query: trimmed, limit: 25 });
+    if (desktopResp?.ok && Array.isArray(desktopResp.entries) && desktopResp.entries.length > 0) {
+      const mapped: DictionaryEntry[] = desktopResp.entries.map((entry, idx) => ({
+        id: idx + 1,
+        spanish: entry.spanish,
+        lower: entry.spanish.toLowerCase(),
+        unaccented: stripAccents(entry.spanish),
+        pos: entry.pos,
+        english: entry.english,
+        gender: entry.gender ?? null,
+        plural: entry.pluralForm ?? null,
+        feminine: entry.feminineForm ?? null,
+        masculine: entry.masculineForm ?? null,
+        invariable: entry.invariable,
+        conjugations: entry.conjugationTable,
+        synonyms: entry.synonyms,
+        examples: entry.exampleSentences,
+      }));
+      queryCache.set(token, mapped);
+      return mapped;
     }
   }
 
@@ -116,25 +146,46 @@ export async function searchOfflineDictionary(
     }
   };
 
-  const shard = await loadShard(token);
-  for (const entry of shard.exactByUnaccented?.get(token) ?? []) {
-    addEntry(entry);
+  const shard = await loadShard(token, onLoading);
+  for (const entry of shard.exactByUnaccented?.get(token) ?? []) addEntry(entry);
+  for (const entry of shard.inflections?.[token] ?? []) addEntry(entry);
+
+  const engCandidates = shard.english?.[token] ?? [];
+  if (engCandidates.length > 0) {
+    const ranked = JSON.parse(
+      wasm_resolve_sense(
+        trimmed,
+        JSON.stringify(
+          engCandidates.map((cand) => ({
+            spanish: cand.spanish,
+            english: cand.english,
+            pos: cand.pos,
+            profession: false,
+            invariable: Boolean(cand.invariable),
+            gender: cand.gender ?? null,
+            pluralForm: cand.plural ?? null,
+            conjugationTable: cand.conjugations ?? null,
+            exampleSentences: cand.examples ?? null,
+            synonyms: cand.synonyms ?? null,
+            antonyms: null,
+          })),
+        ),
+      ),
+    ) as { ok?: boolean; resolution?: { entry: { spanish: string } } };
+    const topSpanish = ranked.resolution?.entry.spanish;
+    const sorted = [...engCandidates].sort((left, right) => (left.spanish === topSpanish ? -1 : right.spanish === topSpanish ? 1 : 0));
+    for (const entry of sorted) addEntry(entry);
   }
-  for (const entry of shard.inflections?.[token] ?? []) {
-    addEntry(entry);
-  }
-  for (const entry of shard.english?.[token] ?? []) {
-    addEntry(entry);
-  }
+
   for (const entry of shard.entries ?? []) {
     if (hits.size >= 25) break;
     if (entry.unaccented.startsWith(token)) addEntry(entry);
   }
 
   let syntheticId = -1;
-  for (const core of assets.coreWords) {
+  for (const core of await loadCoreWords(onLoading)) {
     const cleanSp = stripAccents(core.spanish);
-    const enMatch = core.english.some((g) => stripAccents(g).includes(token));
+    const enMatch = core.english.some((gloss) => stripAccents(gloss).includes(token));
     if (cleanSp === token || cleanSp.startsWith(token) || enMatch) {
       addEntry({
         id: syntheticId--,
@@ -147,26 +198,8 @@ export async function searchOfflineDictionary(
     }
   }
 
-  if (hits.size === 0 && assets.irregularVerbs[token]) {
-    const irreg = assets.irregularVerbs[token];
-    addEntry({
-      id: syntheticId,
-      spanish: token,
-      lower: token,
-      unaccented: token,
-      pos: "VERB",
-      english: irreg.english ?? [token],
-      conjugations: {
-        present: irreg.present ?? [],
-        preterite: irreg.preterite ?? [],
-        imperfect: irreg.imperfect ?? [],
-        future: irreg.future ?? [],
-      },
-    });
-  }
-
   const out = Array.from(hits.values()).slice(0, 25);
-  if (assets.coreWords.length > 0 || (shard.entries?.length ?? 0) > 0) {
+  if ((shard.entries?.length ?? 0) > 0 || out.length > 0) {
     queryCache.set(token, out);
   }
   return out;

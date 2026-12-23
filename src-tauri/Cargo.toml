@@ -1,0 +1,20 @@
+[package]
+name = "autospanish-desktop"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Native Tauri v2 desktop application for AutoSpanish with embedded offline dictionary pack."
+
+[[bin]]
+name = "AutoSpanish"
+path = "src/main.rs"
+
+[dependencies]
+adt-tauri-host = { git = "https://github.com/DontKwo/ai-dev-tools.git", tag = "v0.5.0" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+spanish-core = { path = "../crates/spanish-core" }
+tauri = { version = "2", features = [] }
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }

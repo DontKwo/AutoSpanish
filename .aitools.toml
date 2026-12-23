@@ -2,9 +2,15 @@
 profile = "strict"
 level = "strict"
 diff_only = true
-disable = [46]
-ui_evidence = "tests/ui_evidence.json"
+evidence_path = "ui_evidence.json"
 
 [ui]
 frameworks = ["web"]
-evidence_path = "tests/ui_evidence.json"
+ui_globs = ["web/src/**/*.tsx", "web/src/**/*.ts"]
+evidence_path = "ui_evidence.json"
+theme_files = [
+  "packages/astryx-ui/src/themeTokens.css",
+  "packages/astryx-ui/src/tokens.stylex.ts",
+  "web/src/theme.css",
+]
+id_pattern = "^[a-z0-9_.-]+$"

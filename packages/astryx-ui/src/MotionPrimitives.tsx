@@ -186,9 +186,9 @@ export function MaskRevealDialog({
         aria-label={title}
         className="ui-focus-panel ui-mask-reveal"
       >
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
-          <h2 style={{ margin: 0, fontSize: 18 }}>{title}</h2>
-          <button type="button" data-testid="dialog.close" onClick={onClose} aria-label="Close dialog">
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "var(--sp-4)" }}>
+          <h2 style={{ margin: 0, fontSize: "var(--text-lg)" }}>{title}</h2>
+          <button id="dialog.close" type="button" data-testid="dialog.close" onClick={onClose} aria-label="Close dialog">
             Close
           </button>
         </div>
@@ -210,6 +210,7 @@ export function MoreOptionsMenu({
   return (
     <div style={{ display: "inline-block" }}>
       <button
+        id="more.toggle"
         type="button"
         data-testid="more.toggle"
         aria-expanded={open}
@@ -220,8 +221,85 @@ export function MoreOptionsMenu({
         {label}
       </button>
       <ExpandMorph open={open}>
-        <div className="as-more-panel">{children}</div>
+        <div style={{ paddingTop: "var(--sp-3)" }}>{children}</div>
       </ExpandMorph>
     </div>
   );
 }
+
+export function NumericField({
+  value,
+  onChange,
+  ariaLabel,
+  id,
+  testId = "numeric.input",
+  min,
+  max,
+  step = "any",
+}: {
+  value: number;
+  onChange: (nextVal: number) => void;
+  ariaLabel: string;
+  id?: string;
+  testId?: string;
+  min?: number;
+  max?: number;
+  step?: string | number;
+}): React.ReactElement {
+  return (
+    <input
+      data-testid="numeric.input"
+      id={id || testId}
+      type="number"
+      aria-label={ariaLabel}
+      value={value}
+      min={min}
+      max={max}
+      step={step}
+      onWheel={(ev: React.WheelEvent<HTMLInputElement>): void => ev.currentTarget.blur()}
+      onChange={(ev: React.ChangeEvent<HTMLInputElement>): void => {
+        const parsed = Number(ev.target.value);
+        if (!Number.isNaN(parsed)) {
+          onChange(parsed);
+        }
+      }}
+    />
+  );
+}
+
+export const WheelSafeNumberInput = NumericField;
+
+export function StyledDropzone({
+  label,
+  accept,
+  onSelectFile,
+  fileName,
+  inputId,
+}: {
+  label: string;
+  accept?: string;
+  onSelectFile: (file: File) => void;
+  fileName?: string;
+  inputId?: string;
+}): React.ReactElement {
+  return (
+    <label className="ui-file-dropzone ui-pulse-confirm">
+      <input
+        id={inputId || "dropzone.file_input"}
+        type="file"
+        data-testid="dropzone.file_input"
+        className="ui-file-input"
+        accept={accept}
+        onChange={(ev: React.ChangeEvent<HTMLInputElement>): void => {
+          const picked = ev.target.files?.[0];
+          if (picked) {
+            onSelectFile(picked);
+          }
+        }}
+      />
+      <span className="ui-selectable-text">{fileName || label}</span>
+    </label>
+  );
+}
+
+export const StyledFilePicker = StyledDropzone;

@@ -1,0 +1,13 @@
+[package]
+name = "spanish-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Unified Spanish grammar, conjugation, SM-2 SRS, offline dictionary pack, and exporters."
+
+[dependencies]
+flate2 = "1.1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+unicode-normalization = "0.1"
+zip = { version = "2.2", default-features = false, features = ["deflate"] }

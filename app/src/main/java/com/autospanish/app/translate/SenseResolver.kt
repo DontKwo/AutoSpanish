@@ -1,60 +1,17 @@
 package com.autospanish.app.translate
 
-import com.autospanish.app.grammar.COMMON_SPANISH_WORDS
 import com.autospanish.app.grammar.DictionaryEntry
-import com.autospanish.app.grammar.glossVariants
+import com.autospanish.app.grammar.toFfi
+import uniffi.spanish_uniffi.uniffiResolveSense
 
 data class SenseResolution(val entry: DictionaryEntry, val extraSynonyms: List<String>)
 
-/** Picks the Spanish dictionary entry that best matches an English query. */
+/** Picks the Spanish dictionary entry that best matches an English query via spanish-uniffi. */
 object SenseResolver {
     fun resolve(raw: String, candidates: List<DictionaryEntry>): SenseResolution {
-        val rawLower = raw.lowercase()
-        val exact = candidates.filter { entry -> entry.english.any { rawLower in glossVariants(it) } }
-        val pool = exact.ifEmpty { candidates }
-
-        val clusterReps = clusterBySynonym(pool).map { bestOf(it, rawLower) }
-        val chosen = bestOf(clusterReps, rawLower)
-        val extraSynonyms = clusterReps.filterNot { it === chosen }.map { it.spanish }
-        return SenseResolution(chosen, extraSynonyms)
+        val resolution = uniffiResolveSense(raw, candidates.map { it.toFfi() })
+            ?: return SenseResolution(candidates.first(), emptyList())
+        val chosen = candidates.getOrElse(resolution.chosenIndex.toInt()) { candidates.first() }
+        return SenseResolution(chosen, resolution.extraSynonyms)
     }
-
-    /** Groups entries transitively connected by a synonym reference using union-find, so a chain
-     * like A-points-to-B and B-points-to-C merges A, B, and C into one cluster regardless of scan order. */
-    private fun clusterBySynonym(pool: List<DictionaryEntry>): List<List<DictionaryEntry>> {
-        val parent = IntArray(pool.size) { it }
-        fun find(x: Int): Int {
-            var root = x
-            while (parent[root] != root) root = parent[root]
-            parent[x] = root
-            return root
-        }
-        fun union(a: Int, b: Int) {
-            val ra = find(a)
-            val rb = find(b)
-            if (ra != rb) parent[ra] = rb
-        }
-        for (i in pool.indices) {
-            for (j in i + 1 until pool.size) {
-                if (isSynonymOf(pool[i], pool[j]) || isSynonymOf(pool[j], pool[i])) union(i, j)
-            }
-        }
-        return pool.indices.groupBy { find(it) }.values.map { indices -> indices.map { pool[it] } }
-    }
-
-    private fun isSynonymOf(entry: DictionaryEntry, other: DictionaryEntry) =
-        entry.synonyms?.any { it.equals(other.spanish, ignoreCase = true) } == true
-
-    private fun bestOf(cluster: List<DictionaryEntry>, rawLower: String): DictionaryEntry = cluster.sortedWith(
-        // Rank by frequency first, then first-listed gloss match.
-        compareByDescending<DictionaryEntry> { it.spanish.lowercase() in COMMON_SPANISH_WORDS }
-            .thenByDescending { candidate ->
-                candidate.english.firstOrNull()?.let { rawLower in glossVariants(it) } == true
-            }
-            .thenByDescending { candidate -> candidate.english.any { rawLower in glossVariants(it) } }
-            .thenByDescending { candidate -> cluster.any { it !== candidate && isSynonymOf(it, candidate) } }
-            .thenBy { candidate -> cluster.any { it !== candidate && isSynonymOf(candidate, it) } }
-            .thenByDescending { !it.exampleSentences.isNullOrEmpty() }
-            .thenByDescending { !it.synonyms.isNullOrEmpty() }
-    ).first()
 }

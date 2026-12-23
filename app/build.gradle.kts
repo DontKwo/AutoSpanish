@@ -82,6 +82,13 @@ android {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
     }
+
+    sourceSets {
+        getByName("main") {
+            kotlin.directories.add("build/generated/source/uniffi/main/kotlin")
+            jniLibs.directories.add("build/generated/jniLibs/main")
+        }
+    }
 }
 
 
@@ -106,6 +113,7 @@ dependencies {
     implementation("androidx.datastore:datastore-preferences:1.1.1")
 
     implementation("com.google.code.gson:gson:2.15.0")
+    implementation("net.java.dev.jna:jna:5.15.0@aar")
 
     "fullImplementation"("com.google.mlkit:translate:17.0.3")
     "fullImplementation"("com.google.mlkit:language-id:17.0.6")
@@ -121,6 +129,7 @@ dependencies {
     debugImplementation("androidx.compose.ui:ui-test-manifest")
 
     testImplementation("junit:junit:4.13.2")
+    testImplementation("net.java.dev.jna:jna:5.15.0")
     testImplementation("org.robolectric:robolectric:4.18.1")
     testImplementation("androidx.test.ext:junit:1.1.5")
     testImplementation(platform("androidx.compose:compose-bom:2026.09.00"))
@@ -135,7 +144,74 @@ android {
     }
 }
 
+val isWindowsHost = System.getProperty("os.name").lowercase().contains("windows")
+val hostUniffiLibName = when {
+    isWindowsHost -> "spanish_uniffi.dll"
+    System.getProperty("os.name").lowercase().contains("mac") -> "libspanish_uniffi.dylib"
+    else -> "libspanish_uniffi.so"
+}
+val rustHostDebugDir = rootProject.file("target/debug")
+val rustHostTargetDir = rootProject.file("target/release")
+val uniffiGeneratedKotlinDir = layout.buildDirectory.dir("generated/source/uniffi/main/kotlin")
+val uniffiGeneratedJniDir = layout.buildDirectory.dir("generated/jniLibs/main")
+
+val buildRustHostUniffi = tasks.register<Exec>("buildRustHostUniffi") {
+    workingDir = rootProject.projectDir
+    commandLine("cargo", "build", "--release", "-p", "spanish-uniffi")
+}
+
+val buildRustDebugUniffi = tasks.register<Exec>("buildRustDebugUniffi") {
+    workingDir = rootProject.projectDir
+    commandLine("cargo", "build", "-p", "spanish-uniffi")
+}
+
+val generateUniffiKotlinBindings = tasks.register<Exec>("generateUniffiKotlinBindings") {
+    dependsOn(buildRustDebugUniffi)
+    workingDir = rootProject.projectDir
+    val libFile = File(rustHostDebugDir, hostUniffiLibName)
+    val outDir = uniffiGeneratedKotlinDir.get().asFile
+    doFirst { outDir.mkdirs() }
+    commandLine(
+        "cargo", "run", "-p", "spanish-uniffi", "--bin", "uniffi-bindgen", "--",
+        "generate", "--library", libFile.absolutePath, "--language", "kotlin", "--out-dir", outDir.absolutePath,
+    )
+}
+
+val buildRustAndroidJniLibs = tasks.register<Exec>("buildRustAndroidJniLibs") {
+    workingDir = rootProject.projectDir
+    val outDir = uniffiGeneratedJniDir.get().asFile
+    val ndkHome = System.getenv("ANDROID_NDK_HOME")
+        ?: listOf(
+            "${System.getenv("ANDROID_HOME") ?: ""}/ndk",
+            "${System.getenv("LOCALAPPDATA") ?: ""}/Android/Sdk/ndk",
+        ).mapNotNull { dir -> File(dir).takeIf { it.isDirectory }?.listFiles()?.maxByOrNull { it.name }?.absolutePath }
+            .firstOrNull()
+    doFirst { outDir.mkdirs() }
+    if (!ndkHome.isNullOrBlank()) {
+        environment("ANDROID_NDK_HOME", ndkHome)
+    }
+    commandLine(
+        "cargo", "ndk",
+        "-t", "arm64-v8a",
+        "-t", "armeabi-v7a",
+        "-t", "x86_64",
+        "-o", outDir.absolutePath,
+        "build", "--release", "-p", "spanish-uniffi",
+    )
+}
+
+tasks.configureEach {
+    if ((name.startsWith("compile") || name.startsWith("ksp")) && name.endsWith("Kotlin")) {
+        dependsOn(generateUniffiKotlinBindings)
+    }
+    if (name.startsWith("merge") && name.endsWith("JniLibFolders")) {
+        dependsOn(buildRustAndroidJniLibs)
+    }
+}
+
 tasks.withType<Test>().configureEach {
+    dependsOn(buildRustHostUniffi, generateUniffiKotlinBindings)
+    systemProperty("jna.library.path", rustHostTargetDir.absolutePath)
     maxHeapSize = "2048m"
     if (!project.hasProperty("screenshots")) {
         exclude("**/ComposeScreenshotTest*")

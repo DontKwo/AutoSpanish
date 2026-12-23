@@ -354,6 +354,77 @@ def build_sqlite_db(
     return len(entries)
 
 
+def build_dictionary_pack(db_path: Path, pack_out: Path) -> int:
+    """Packs SQLite entries, inflections, and English gloss indexes into a compressed ASPK blob."""
+    conn = sqlite3.connect(db_path)
+    entries: list[dict[str, Any]] = []
+    inflections: list[list[Any]] = []
+    english: list[list[Any]] = []
+    try:
+        id_map: dict[int, int] = {}
+        rows = conn.execute(
+            """
+            SELECT id, spanish, pos, english_json, profession, feminine_form, masculine_form,
+                   invariable, gender, plural_form, conjugation_json, examples_json,
+                   synonyms_json, antonyms_json
+            FROM entries
+            ORDER BY id ASC
+            """
+        )
+        for idx, row in enumerate(rows):
+            id_map[int(row[0])] = idx
+            rec: dict[str, Any] = {
+                "s": row[1],
+                "p": row[2],
+                "e": json.loads(row[3]),
+            }
+            if row[4]:
+                rec["pr"] = True
+            if row[5]:
+                rec["ff"] = row[5]
+            if row[6]:
+                rec["mf"] = row[6]
+            if row[7]:
+                rec["iv"] = True
+            if row[8]:
+                rec["g"] = row[8]
+            if row[9]:
+                rec["pl"] = row[9]
+            if row[10]:
+                rec["c"] = json.loads(row[10])
+            if row[11]:
+                rec["ex"] = json.loads(row[11])
+            if row[12]:
+                rec["sy"] = json.loads(row[12])
+            if row[13]:
+                rec["an"] = json.loads(row[13])
+            entries.append(rec)
+
+        for form_lower, entry_id in conn.execute("SELECT form_lower, entry_id FROM inflections ORDER BY rowid ASC"):
+            mapped = id_map.get(int(entry_id))
+            if mapped is not None:
+                inflections.append([form_lower, mapped])
+
+        for gloss_key, entry_id in conn.execute("SELECT gloss_key, entry_id FROM english_index ORDER BY rowid ASC"):
+            mapped = id_map.get(int(entry_id))
+            if mapped is not None:
+                english.append([gloss_key, mapped])
+    finally:
+        conn.close()
+
+    payload = json.dumps(
+        {"entries": entries, "inflections": inflections, "english": english},
+        ensure_ascii=False,
+        separators=(",", ":"),
+    ).encode("utf-8")
+    compressed = zlib.compress(payload, level=9)
+    pack_out.parent.mkdir(parents=True, exist_ok=True)
+    temp_out = pack_out.with_suffix(".pack.tmp")
+    temp_out.write_bytes(b"ASPK\x01\x00" + compressed)
+    temp_out.replace(pack_out)
+    return len(entries)
+
+
 def export_sqlite_to_json(db_path: Path, json_out: Path) -> int:
     """Exports rows from an existing dictionary SQLite database back into dictionary JSON."""
     conn = sqlite3.connect(db_path)
@@ -430,6 +501,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help="Export dictionary JSON from an existing SQLite asset.",
     )
     parser.add_argument(
+        "--pack-out",
+        type=Path,
+        help="Optional compact ASPK zlib binary pack output path built from SQLite.",
+    )
+    parser.add_argument(
         "--db-out",
         type=Path,
         default=Path("app/src/main/assets/dictionary.db"),
@@ -451,6 +527,12 @@ def main(argv: list[str] | None = None) -> int:
         json_target = args.json_out or Path("dictionary.json")
         count = export_sqlite_to_json(args.export_json_from_db, json_target)
         print(f"Exported {count} entries to {json_target}")
+        return 0
+
+    if args.pack_out is not None and not args.download and args.kaikki_input is None and args.from_json is None:
+        count = build_dictionary_pack(args.db_out, args.pack_out)
+        size_mb = args.pack_out.stat().st_size / (1024 * 1024)
+        print(f"Built compressed dictionary pack {args.pack_out} ({count} entries, {size_mb:.2f} MB)")
         return 0
 
     entries: list[dict[str, Any]]
@@ -480,6 +562,8 @@ def main(argv: list[str] | None = None) -> int:
     count = build_sqlite_db(entries, args.db_out, args.dump_date, KAIKKI_SPANISH_URL)
     size_mb = args.db_out.stat().st_size / (1024 * 1024)
     print(f"Built SQLite dictionary {args.db_out} ({count} entries, {size_mb:.2f} MB)")
+    if args.pack_out is not None:
+        build_dictionary_pack(args.db_out, args.pack_out)
     return 0
 
 

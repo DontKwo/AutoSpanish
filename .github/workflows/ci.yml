@@ -17,9 +17,81 @@ permissions:
   attestations: write
 
 env:
-  AITOOLS_REF: 39794340f908eac09a370ee96d55db7fd3cc276e
+  AITOOLS_REF: 6b7ec558fa8ff623aa1bc9442b9249c9d5afa237
 
 jobs:
+  codeql:
+    name: CodeQL (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    if: github.actor != 'github-actions[bot]'
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - language: actions
+            build-mode: none
+          - language: javascript-typescript
+            build-mode: none
+          - language: python
+            build-mode: none
+          - language: java-kotlin
+            build-mode: manual
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Java JDK 17
+        if: matrix.language == 'java-kotlin'
+        uses: actions/setup-java@v6
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Setup Rust & Android Targets
+        if: matrix.language == 'java-kotlin'
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
+
+      - name: Install cargo-ndk
+        if: matrix.language == 'java-kotlin'
+        uses: taiki-e/install-action@v2
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        with:
+          tool: cargo-ndk
+
+      - name: Ensure Android NDK
+        if: matrix.language == 'java-kotlin'
+        shell: bash
+        run: |
+          if [ ! -d "${ANDROID_HOME}/ndk" ] || [ -z "$(ls -A "${ANDROID_HOME}/ndk" 2>/dev/null)" ]; then
+            yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" "ndk;29.0.14206865" >/dev/null
+          fi
+          NDK_DIR="$(ls -d "${ANDROID_HOME}"/ndk/* | sort -V | tail -n 1)"
+          echo "ANDROID_NDK_HOME=$NDK_DIR" >> "$GITHUB_ENV"
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v4
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: ${{ matrix.build-mode }}
+
+      - name: Build Android Kotlin Sources for CodeQL
+        if: matrix.language == 'java-kotlin'
+        run: |
+          chmod +x ./gradlew
+          ./gradlew assembleFullDebug --no-daemon --console=plain || ./gradlew assembleFullDebug --no-daemon --console=plain
+
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@v4
+        with:
+          category: "/language:${{ matrix.language }}"
+
   lint-and-test:
     runs-on: ubuntu-latest
     steps:
@@ -31,6 +103,21 @@ jobs:
 
       - name: Setup uv
         uses: astral-sh/setup-uv@v7
+
+      - name: Setup Rust & WASM Target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Cache Cargo Build
+        uses: Swatinem/rust-cache@v2
+
+      - name: Install wasm-pack
+        uses: taiki-e/install-action@v2
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        with:
+          tool: wasm-pack
 
       - name: Clone ai-dev-tools
         shell: bash
@@ -50,13 +137,21 @@ jobs:
         with:
           node-version: 22
 
-      - name: Test Python Tools and Build Web UI
+      - name: Test Rust Core, Python Tools, and Build Web UI
         run: |
-          uv run --no-project python -m unittest tools/test_export_web_dictionary.py tests/test_desktop_server.py
+          uv run --no-project python -m unittest tools/test_build_dictionary.py tools/test_export_web_dictionary.py
+          cargo test -p spanish-core
+          wasm-pack build crates/spanish-wasm --target web --out-dir ../../target/wasm-pkg
           cd web
           npm ci
           npm test
           npm run build
+
+      - name: Upload WASM Package Artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: wasm-pkg
+          path: target/wasm-pkg
 
       - name: Run Strict Linter and Link Check
         shell: bash
@@ -111,6 +206,30 @@ jobs:
         with:
           distribution: "temurin"
           java-version: "17"
+
+      - name: Setup Rust Android Targets & cargo-ndk
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
+
+      - name: Cache Cargo Build
+        uses: Swatinem/rust-cache@v2
+
+      - name: Install cargo-ndk
+        uses: taiki-e/install-action@v2
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        with:
+          tool: cargo-ndk
+
+      - name: Ensure Android NDK
+        shell: bash
+        run: |
+          if [ ! -d "${ANDROID_HOME}/ndk" ] || [ -z "$(ls -A "${ANDROID_HOME}/ndk" 2>/dev/null)" ]; then
+            yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" "ndk;29.0.14206865" >/dev/null
+          fi
+          NDK_DIR="$(ls -d "${ANDROID_HOME}"/ndk/* | sort -V | tail -n 1)"
+          echo "ANDROID_NDK_HOME=$NDK_DIR" >> "$GITHUB_ENV"
 
       - name: Bump Version Code and Name
         shell: python
@@ -173,7 +292,7 @@ jobs:
           echo "Full APK bytes: $FULL_SIZE | FOSS APK bytes: $FOSS_SIZE"
           if [ "$FULL_SIZE" -gt 73400320 ]; then echo "ERROR: Full APK exceeds 70 MB" >&2; exit 1; fi
           if [ "$FOSS_SIZE" -gt 31457280 ]; then echo "ERROR: FOSS APK exceeds 30 MB" >&2; exit 1; fi
-          if unzip -l "$FOSS_FILE" | awk '{print $4}' | grep -E '^(lib/|.*(transport-backend-cct|play-services|mlkit))' | grep -qvE '(libdatastore_shared_counter|libandroidx\.graphics\.path)\.so$'; then
+          if unzip -l "$FOSS_FILE" | awk '{print $4}' | grep -E '^(lib/|.*(transport-backend-cct|play-services|mlkit))' | grep -qvE '(libdatastore_shared_counter|libandroidx\.graphics\.path|libspanish_uniffi|libjnidispatch)\.so$'; then
             echo "ERROR: FOSS APK contains unexpected native libs or Play services components" >&2
             exit 1
           fi
@@ -201,6 +320,26 @@ jobs:
         with:
           distribution: "temurin"
           java-version: "17"
+      - name: Setup Rust & cargo-ndk
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
+      - name: Cache Cargo Build
+        uses: Swatinem/rust-cache@v2
+      - name: Install cargo-ndk
+        uses: taiki-e/install-action@v2
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        with:
+          tool: cargo-ndk
+      - name: Ensure Android NDK
+        shell: bash
+        run: |
+          if [ ! -d "${ANDROID_HOME}/ndk" ] || [ -z "$(ls -A "${ANDROID_HOME}/ndk" 2>/dev/null)" ]; then
+            yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" "ndk;29.0.14206865" >/dev/null
+          fi
+          NDK_DIR="$(ls -d "${ANDROID_HOME}"/ndk/* | sort -V | tail -n 1)"
+          echo "ANDROID_NDK_HOME=$NDK_DIR" >> "$GITHUB_ENV"
       - name: Build shrunk FOSS APK for smoke test
         run: |
           chmod +x ./gradlew
@@ -246,24 +385,35 @@ jobs:
       - name: Checkout Code
         uses: actions/checkout@v7
 
-      - name: Setup Python and Node.js
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
+      - name: Setup Rust & Node.js
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo Build
+        uses: Swatinem/rust-cache@v2
 
       - uses: actions/setup-node@v7
         with:
           node-version: 22
 
-      - name: Build Windows Desktop Executable
+      - name: Download WASM Package
+        uses: actions/download-artifact@v8
+        with:
+          name: wasm-pkg
+          path: target/wasm-pkg
+
+      - name: Build Windows Tauri Desktop Executable
+        shell: pwsh
         run: |
-          cd web
-          npm ci
-          npm run build
-          cd ..
-          python -m pip install --upgrade pip pyinstaller pywebview pillow
-          pyinstaller --noconfirm --clean --onefile --windowed --name AutoSpanish-Windows --icon assets/icon.ico --exclude-module pytest --exclude-module tkinter --exclude-module pydoc_data --exclude-module pydoc --add-data "web/dist;web_dist" --add-data "app/src/main/assets;assets" desktop/autospanish_desktop.py
-          .\dist\AutoSpanish-Windows.exe --self-test
+          $ErrorActionPreference = "Stop"
+          npm --prefix web ci
+          npm --prefix web run build
+          cargo build --release -p autospanish-desktop
+          $exe = Get-Item target\release\AutoSpanish.exe
+          Write-Host "Windows binary bytes: $($exe.Length)"
+          if ($exe.Length -gt 12582912) { throw "Desktop binary exceeds 12 MB budget" }
+          .\target\release\AutoSpanish.exe --self-test
+          New-Item -ItemType Directory -Path dist -Force | Out-Null
+          Copy-Item target\release\AutoSpanish.exe dist\AutoSpanish-Windows.exe
 
       - name: Upload Windows Artifact
         uses: actions/upload-artifact@v7
@@ -278,24 +428,38 @@ jobs:
       - name: Checkout Code
         uses: actions/checkout@v7
 
-      - name: Setup Python and Node.js
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
+      - name: Install Linux Tauri System Libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev pkg-config xvfb
+
+      - name: Setup Rust & Node.js
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo Build
+        uses: Swatinem/rust-cache@v2
 
       - uses: actions/setup-node@v7
         with:
           node-version: 22
 
-      - name: Build Linux Desktop Binary
+      - name: Download WASM Package
+        uses: actions/download-artifact@v8
+        with:
+          name: wasm-pkg
+          path: target/wasm-pkg
+
+      - name: Build Linux Tauri Desktop Binary
         run: |
-          cd web
-          npm ci
-          npm run build
-          cd ..
-          python -m pip install --upgrade pip pyinstaller
-          pyinstaller --noconfirm --clean --onefile --name AutoSpanish-Linux --exclude-module pytest --exclude-module tkinter --exclude-module pydoc_data --exclude-module pydoc --add-data "web/dist:web_dist" --add-data "app/src/main/assets:assets" desktop/autospanish_desktop.py
-          ./dist/AutoSpanish-Linux --self-test
+          npm --prefix web ci
+          npm --prefix web run build
+          cargo build --release -p autospanish-desktop
+          BIN_BYTES=$(stat -c %s target/release/AutoSpanish)
+          echo "Linux binary bytes: $BIN_BYTES"
+          if [ "$BIN_BYTES" -gt 12582912 ]; then echo "Desktop binary exceeds 12 MB budget" >&2; exit 1; fi
+          WEBKIT_DISABLE_COMPOSITING_MODE=1 WEBKIT_DISABLE_DMABUF_RENDERER=1 xvfb-run -a ./target/release/AutoSpanish --self-test
+          mkdir -p dist
+          cp target/release/AutoSpanish dist/AutoSpanish-Linux
           tar -C dist -czf AutoSpanish-Linux.tar.gz AutoSpanish-Linux
 
       - name: Upload Linux Artifact
@@ -327,6 +491,12 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
+
+      - name: Download WASM Package
+        uses: actions/download-artifact@v8
+        with:
+          name: wasm-pkg
+          path: target/wasm-pkg
 
       - name: Build Sharded Dictionary and Live Web Bundle
         run: |
@@ -453,6 +623,12 @@ jobs:
         with:
           distribution: "temurin"
           java-version: "17"
+
+      - name: Setup Rust Toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo Build
+        uses: Swatinem/rust-cache@v2
 
       - name: Setup uv
         uses: astral-sh/setup-uv@v7
