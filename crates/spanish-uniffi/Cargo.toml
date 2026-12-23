@@ -1,0 +1,21 @@
+[package]
+name = "spanish-uniffi"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "UniFFI bindings exposing spanish-core to AutoSpanish Android Kotlin."
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+name = "spanish_uniffi"
+
+[[bin]]
+name = "uniffi-bindgen"
+path = "src/bin/uniffi_bindgen.rs"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+spanish-core = { path = "../spanish-core" }
+thiserror = "2"
+uniffi = { version = "0.33", features = ["cli"] }

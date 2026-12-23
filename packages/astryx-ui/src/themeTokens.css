@@ -1,42 +1,25 @@
-/* Canonical UI Craft tokens and motion primitives (Rules 116-145). */
+/* Canonical Astryx UI Craft design tokens and motion rules (Rules 116-155). */
 :root {
   color-scheme: light;
-  --ui-bg: #f7f7fb;
+  --ui-bg: #f4f6f9;
   --ui-surface: #ffffff;
-  --ui-surface-2: #ededf7;
-  --ui-border: #d4d4e4;
-  --ui-text: #1c1c24;
-  --ui-muted: #4b4b57;
-  --ui-accent: #4f46e5;
+  --ui-surface-2: #e9eef5;
+  --ui-border: #cbd5e1;
+  --ui-text: #0f172a;
+  --ui-muted: #475569;
+  --ui-accent: #1d4ed8;
   --ui-accent-text: #ffffff;
-  --ui-accent-soft: #e3e1fc;
-  --ui-accent-ink: #1b1464;
-  --ui-amber: #b45309;
-  --ui-amber-soft: #ffe8c2;
-  --ui-warn-text: #1c1c24;
-  --ui-teal: #0f766e;
-  --ui-tab-active-ink: #ffffff;
   --ui-success: #15803d;
   --ui-danger: #b91c1c;
   --ui-scrim: rgba(15, 23, 42, 0.56);
+  --ui-border-w: 1px;
   --ui-radius: 8px;
-  --as-radius-sm: 6px;
-  --as-min-textarea: 88px;
-  --as-text-title: 1.25rem;
-  --as-text-body: 14px;
-  --as-text-meta: 13px;
-  --as-text-tag: 12px;
-  --as-pad-tag-y: 2px;
-  --as-pad-tag-x: 8px;
-  --as-border-hairline: 1px solid var(--ui-border);
-  --as-border-amber: 1px solid var(--ui-amber);
-  --as-col-nav-min: 280px;
-  --as-col-detail-min: 300px;
+  --ui-radius-lg: 12px;
   --motion-frequent: 85ms;
   --motion-standard: 180ms;
   --motion-rare: 260ms;
   --motion-spring: cubic-bezier(0.22, 1, 0.36, 1);
-  --ctl-min: 44px;
+  --ctl-min: 46px;
   --ctl-icon: 20px;
   --sp-1: 4px;
   --sp-2: 8px;
@@ -46,31 +29,35 @@
   --sp-6: 24px;
   --sp-7: 28px;
   --sp-10: 40px;
-  --max-shell: 1120px;
-  --max-dialog: 520px;
-  --max-preview: 320px;
-  --max-catalog: 360px;
-  --card-radius: 10px;
-  --dialog-radius: 12px;
+  --max-shell: 1200px;
+  --max-dialog: 540px;
+  --pane-min: 300px;
+  --preview-max: 360px;
+  --list-max: 340px;
+  --mark-size: 36px;
+  --gap-tight: 10px;
+  --pad-control: 4px 10px;
+  --pad-row: 10px 12px;
+  --pad-banner: 10px 14px;
+  --pad-shell: 12px 16px 28px;
+  --text-sm: 0.8125rem;
+  --text-base: 0.875rem;
+  --text-md: 0.9375rem;
+  --text-lg: 1.125rem;
+  --brand-flex-basis: 1 1 220px;
+  --grow-input-flex: 1 1 200px;
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --ui-bg: #0f1018;
-  --ui-surface: #181a28;
-  --ui-surface-2: #22253a;
-  --ui-border: #323654;
-  --ui-text: #f3f4fa;
-  --ui-muted: #a1a4b8;
-  --ui-accent: #818cf8;
+  --ui-bg: #0b0f17;
+  --ui-surface: #131924;
+  --ui-surface-2: #1c2536;
+  --ui-border: #2a364d;
+  --ui-text: #f1f5f9;
+  --ui-muted: #94a3b8;
+  --ui-accent: #1d4ed8;
   --ui-accent-text: #ffffff;
-  --ui-accent-soft: #373082;
-  --ui-accent-ink: #e3e1fc;
-  --ui-amber: #f59e0b;
-  --ui-amber-soft: #5c3d00;
-  --ui-warn-text: #fef3c7;
-  --ui-teal: #5eead4;
-  --ui-tab-active-ink: #0b0d17;
   --ui-success: #22c55e;
   --ui-danger: #ef4444;
   --ui-scrim: rgba(2, 6, 23, 0.72);
@@ -80,6 +67,7 @@
   box-sizing: border-box;
 }
 
+html,
 body {
   margin: 0;
   background-color: var(--ui-bg);
@@ -93,13 +81,13 @@ body {
   user-select: text;
 }
 
-/* Rule 123: Fitts's Law minimum touch size across buttons and inputs */
 button,
 .ui-btn,
 input:not([type="checkbox"]):not([type="radio"]),
-select {
-  min-height: 44px;
-  min-width: 44px;
+select,
+textarea {
+  min-height: var(--ctl-min);
+  min-width: var(--ctl-min);
   font-size: 14px;
   border-radius: var(--ui-radius);
   transition:
@@ -108,11 +96,12 @@ select {
 }
 
 input:not([type="checkbox"]):not([type="radio"]),
-select {
+select,
+textarea {
   background-color: var(--ui-bg);
   color: var(--ui-text);
   border: 1px solid var(--ui-border);
-  padding: 0 12px;
+  padding: 0 var(--sp-3);
 }
 
 button,
@@ -120,12 +109,12 @@ button,
   background-color: transparent;
   color: var(--ui-text);
   border: 1px solid var(--ui-border);
-  padding: 0 16px;
+  padding: 0 var(--sp-4);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: var(--sp-2);
   font-weight: 500;
 }
 
@@ -136,7 +125,8 @@ button:hover:not(:disabled),
 
 button:focus-visible,
 input:focus-visible,
-select:focus-visible {
+select:focus-visible,
+textarea:focus-visible {
   outline: 2px solid var(--ui-accent);
   outline-offset: 2px;
 }
@@ -157,7 +147,6 @@ button:disabled {
   background-color: var(--ui-accent);
 }
 
-/* Rule 116: Tactile confirmation pulse on success actions */
 @keyframes uiPulseConfirm {
   0% {
     transform: scale(1);
@@ -178,7 +167,6 @@ button:disabled {
   border-color: var(--ui-success);
 }
 
-/* Rule 117: Grow/morph the same element in place */
 .ui-expand-morph {
   display: grid;
   grid-template-rows: 0fr;
@@ -194,7 +182,6 @@ button:disabled {
   min-height: 0;
 }
 
-/* Rule 118: Blurred crossfade icon transitions stacked in one grid cell */
 .ui-icon-morph {
   display: inline-grid;
   place-items: center;
@@ -226,7 +213,6 @@ button:disabled {
   transform: scale(1);
 }
 
-/* Rule 119: Rubber-band overscroll resistance */
 .ui-rubber-scroll {
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -234,7 +220,6 @@ button:disabled {
   transition: transform var(--motion-standard) var(--motion-spring);
 }
 
-/* Rule 120: Directional mask reveals instead of flat fade-only */
 @keyframes uiMaskReveal {
   0% {
     clip-path: inset(0 0 18% 0 round var(--ui-radius));
@@ -252,7 +237,6 @@ button:disabled {
   animation: uiMaskReveal var(--motion-rare) var(--motion-spring) both;
 }
 
-/* Rule 121: Stage focus and dim inactive surfaces behind dialogs */
 .ui-focus-scrim {
   position: fixed;
   inset: 0;
@@ -261,7 +245,7 @@ button:disabled {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 16px;
+  padding: var(--sp-4);
   z-index: 50;
 }
 
@@ -269,12 +253,11 @@ button:disabled {
   background-color: var(--ui-surface);
   border: 1px solid var(--ui-border);
   border-radius: 12px;
-  padding: 24px;
-  max-width: 520px;
+  padding: var(--sp-6);
+  max-width: var(--max-dialog);
   width: 100%;
 }
 
-/* Rule 122: Frequency-tier motion scaling + Rule 75 reduced-motion support */
 [data-frequency="frequent"] {
   transition-duration: var(--motion-frequent);
 }
@@ -294,4 +277,35 @@ button:disabled {
   .ui-mask-reveal {
     animation: none;
   }
+}
+
+.ui-file-dropzone {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--ctl-min);
+  padding: 10px var(--sp-4);
+  border: 1px dashed var(--ui-border);
+  border-radius: var(--ui-radius);
+  background-color: var(--ui-surface);
+  color: var(--ui-text);
+  cursor: pointer;
+}
+
+.ui-file-input {
+  width: 0;
+  height: 0;
+  opacity: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ui-scroll-with-footer {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: 84px;
 }

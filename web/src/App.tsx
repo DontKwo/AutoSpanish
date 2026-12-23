@@ -1,94 +1,146 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
-import { loadGrammarAssets, searchOfflineDictionary } from "./engine/dictionaryLoader";
+import React, { useEffect, useState } from "react";
+import {
+  AppShell,
+  ErrorBanner,
+  ThemeToggle,
+  ToolbarWithDisclosure,
+  useConfirmPulse,
+} from "@dontkwo/astryx-ui";
+import { searchOfflineDictionary } from "./engine/dictionaryLoader";
 import {
   buildStudyCard,
-  checkTypedAnswer,
-  conjugateSpanishVerb,
+  ensureSpanishWasm,
   exportCardsToAnkiTsv,
   exportCardsToCsv,
+  exportCardsToDocx,
+  exportCardsToPdf,
   extractUniqueSpanishTokens,
-  pronounRows,
   scheduleNextReview,
-  stripAccents,
-  type DictionaryEntry,
-  type GrammarAssets,
-  type ReviewRating,
-  type StudyCard,
-  type WordList,
 } from "./engine/spanishEngine";
-import {
-  ExpandMorph,
-  IconCrossfade,
-  MaskRevealDialog,
-  MoreOptionsMenu,
-  RubberBandScroll,
-  useConfirmPulse,
-} from "./ui/MotionPrimitives";
+import type { DictionaryEntry, ReviewRating, StudyCard, ViewTab, WordList } from "./engine/types";
+import { LearnView } from "./views/LearnView";
+import { ListsView } from "./views/ListsView";
+import { LookupView } from "./views/LookupView";
+import { ReviewView } from "./views/ReviewView";
 
-type WorkspaceTab = "lookup" | "review" | "learn" | "lists";
+const STORAGE_CARDS = "autospanish_cards_v2";
+const STORAGE_LISTS = "autospanish_lists_v2";
+const STORAGE_THEME = "autospanish_theme_v1";
 
-const STORAGE_CARDS_KEY = "autospanish.cards.v1";
-const STORAGE_LISTS_KEY = "autospanish.lists.v1";
-const STORAGE_THEME_KEY = "autospanish.theme.v1";
+const DEFAULT_LISTS: WordList[] = [{ id: "starter", name: "Starter Essentials" }];
 
-const DEFAULT_LISTS: WordList[] = [{ id: "starter", name: "Starter Vocabulary" }];
-
-const EMPTY_ASSETS: GrammarAssets = {
-  coreWords: [],
-  falseFriends: [],
-  irregularVerbs: {},
-  pairings: [],
-  regional: [],
-  serEstar: [],
-};
-
-function seedInitialCards(assets: GrammarAssets): StudyCard[] {
-  const starterEntries: DictionaryEntry[] = [
-    {
-      id: -101,
-      spanish: "hablar",
-      lower: "hablar",
-      unaccented: "hablar",
-      pos: "VERB",
-      english: ["to speak", "to talk"],
-      examples: ["Hablo español todos los días."],
-    },
-    {
-      id: -102,
-      spanish: "canción",
-      lower: "canción",
-      unaccented: "cancion",
-      pos: "NOUN",
-      gender: "f",
-      plural: "canciones",
-      english: ["song"],
-      examples: ["Esta canción es muy conocida."],
-    },
-    {
-      id: -103,
-      spanish: "embarazada",
-      lower: "embarazada",
-      unaccented: "embarazada",
-      pos: "ADJECTIVE",
-      english: ["pregnant"],
-      examples: ["Ella está embarazada."],
-    },
+function buildStarterCards(): StudyCard[] {
+  return [
+    buildStudyCard(
+      {
+        id: 1,
+        spanish: "hablar",
+        lower: "hablar",
+        unaccented: "hablar",
+        pos: "VERB",
+        english: ["to speak", "to talk"],
+        examples: ["Hablamos español todos los días: We speak Spanish every day."],
+      },
+      "starter",
+    ),
+    buildStudyCard(
+      {
+        id: 2,
+        spanish: "embarazada",
+        lower: "embarazada",
+        unaccented: "embarazada",
+        pos: "ADJECTIVE",
+        english: ["pregnant"],
+      },
+      "starter",
+    ),
   ];
-  return starterEntries.map((entry) => buildStudyCard(entry, assets, "starter"));
 }
 
-function speakSpanish(text: string): void {
-  if (typeof window === "undefined" || !("speechSynthesis" in window)) {
-    return;
+function renderActiveTab(
+  tab: ViewTab,
+  props: {
+    query: string;
+    onChangeQuery: (value: string) => void;
+    onSubmitLookup: () => void;
+    lookingUp: boolean;
+    results: DictionaryEntry[];
+    selectedEntry: DictionaryEntry | null;
+    previewCard: StudyCard | null;
+    onSelectEntry: (entry: DictionaryEntry) => void;
+    lists: WordList[];
+    targetListId: string;
+    onChangeTargetList: (listId: string) => void;
+    onSaveCard: () => void;
+    savePulseProps: { "data-pulse": string; className: string };
+    paragraphInput: string;
+    onChangeParagraph: (text: string) => void;
+    extractedTokens: string[];
+    onExtractParagraph: () => void;
+    onPickToken: (token: string) => void;
+    onSpeak: (spanish: string) => void;
+    cards: StudyCard[];
+    onRate: (cardId: string, rating: ReviewRating) => void;
+    onGoLookup: () => void;
+    activeListId: string;
+    onSelectList: (listId: string) => void;
+    onCreateList: (name: string) => void;
+    onRestoreBackupFile: (file: File) => void;
+    onExportFormat: (format: "csv" | "anki" | "pdf" | "docx") => void;
+    onEditWord: (cardId: string, spanish: string, english: string[]) => void;
+    onDeleteWord: (cardId: string) => void;
+  },
+): React.ReactElement {
+  switch (tab) {
+    case "lookup":
+      return (
+        <LookupView
+          query={props.query}
+          onChangeQuery={props.onChangeQuery}
+          onSubmitLookup={props.onSubmitLookup}
+          lookingUp={props.lookingUp}
+          results={props.results}
+          selectedEntry={props.selectedEntry}
+          previewCard={props.previewCard}
+          onSelectEntry={props.onSelectEntry}
+          lists={props.lists}
+          targetListId={props.targetListId}
+          onChangeTargetList={props.onChangeTargetList}
+          onSaveCard={props.onSaveCard}
+          savePulseProps={props.savePulseProps}
+          paragraphInput={props.paragraphInput}
+          onChangeParagraph={props.onChangeParagraph}
+          extractedTokens={props.extractedTokens}
+          onExtractParagraph={props.onExtractParagraph}
+          onPickToken={props.onPickToken}
+          onSpeak={props.onSpeak}
+        />
+      );
+    case "review":
+      return <ReviewView cards={props.cards} onRate={props.onRate} onSpeak={props.onSpeak} onGoLookup={props.onGoLookup} />;
+    case "learn":
+      return <LearnView cards={props.cards} onGoLookup={props.onGoLookup} />;
+    case "lists":
+      return (
+        <ListsView
+          lists={props.lists}
+          cards={props.cards}
+          activeListId={props.activeListId}
+          onSelectList={props.onSelectList}
+          onCreateList={props.onCreateList}
+          onRestoreBackupFile={props.onRestoreBackupFile}
+          onExportFormat={props.onExportFormat}
+          onEditWord={props.onEditWord}
+          onDeleteWord={props.onDeleteWord}
+        />
+      );
   }
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = "es-ES";
-  window.speechSynthesis.cancel();
-  window.speechSynthesis.speak(utterance);
 }
 
-function downloadText(filename: string, content: string, mime: string): void {
-  const blob = new Blob([content], { type: mime });
+function downloadBytes(filename: string, bytes: Uint8Array, mime: string): void {
+  const copy = new Uint8Array(bytes.byteLength);
+  copy.set(bytes);
+  const blob = new Blob([copy.buffer], { type: mime });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
@@ -98,708 +150,254 @@ function downloadText(filename: string, content: string, mime: string): void {
 }
 
 export function App(): React.ReactElement {
-  const [theme, setTheme] = useState<"dark" | "light">(() => {
-    const saved = localStorage.getItem(STORAGE_THEME_KEY);
-    return saved === "light" ? "light" : "dark";
-  });
-  const [tab, setTab] = useState<WorkspaceTab>("lookup");
-  const [assets, setAssets] = useState<GrammarAssets>(EMPTY_ASSETS);
-  const [cards, setCards] = useState<StudyCard[]>(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_CARDS_KEY);
-      return raw ? (JSON.parse(raw) as StudyCard[]) : [];
-    } catch {
-      return [];
-    }
-  });
-  const [lists, setLists] = useState<WordList[]>(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_LISTS_KEY);
-      return raw ? (JSON.parse(raw) as WordList[]) : DEFAULT_LISTS;
-    } catch {
-      return DEFAULT_LISTS;
-    }
-  });
+  const [ready, setReady] = useState<boolean>(false);
+  const [tab, setTab] = useState<ViewTab>("lookup");
+  const [theme, setTheme] = useState<"light" | "dark">(() =>
+    window.localStorage.getItem(STORAGE_THEME) === "light" ? "light" : "dark",
+  );
+  const [lists, setLists] = useState<WordList[]>(DEFAULT_LISTS);
+  const [cards, setCards] = useState<StudyCard[]>([]);
+  const [activeListId, setActiveListId] = useState<string>("all");
+  const [targetListId, setTargetListId] = useState<string>("starter");
 
-  const [query, setQuery] = useState<string>("hablar");
-  const [isSearching, setIsSearching] = useState<boolean>(false);
+  const [query, setQuery] = useState<string>("");
   const [results, setResults] = useState<DictionaryEntry[]>([]);
   const [selectedEntry, setSelectedEntry] = useState<DictionaryEntry | null>(null);
-  const [targetListId, setTargetListId] = useState<string>("starter");
-  const [showParagraph, setShowParagraph] = useState<boolean>(false);
-  const [paragraphText, setParagraphText] = useState<string>("");
+  const [previewCard, setPreviewCard] = useState<StudyCard | null>(null);
+  const [paragraphInput, setParagraphInput] = useState<string>("");
   const [extractedTokens, setExtractedTokens] = useState<string[]>([]);
-  const [statusMessage, setStatusMessage] = useState<string>("");
-
-  const [reviewIdx, setReviewIdx] = useState<number>(0);
-  const [reviewFlipped, setReviewFlipped] = useState<boolean>(false);
-
-  const [learnMode, setLearnMode] = useState<"mcq" | "type">("mcq");
-  const [learnIdx, setLearnIdx] = useState<number>(0);
-  const [typedGuess, setTypedGuess] = useState<string>("");
-  const [learnFeedback, setLearnFeedback] = useState<string>("");
-
-  const [newListName, setNewListName] = useState<string>("");
-  const [listFilter, setListFilter] = useState<string>("");
-  const [editingCard, setEditingCard] = useState<StudyCard | null>(null);
-  const [editSpanish, setEditSpanish] = useState<string>("");
-  const [editEnglish, setEditEnglish] = useState<string>("");
-
-  const restoreRef = useRef<HTMLInputElement | null>(null);
-  const addPulse = useConfirmPulse();
-  const editPulse = useConfirmPulse();
+  const [lookingUp, setLookingUp] = useState<boolean>(false);
+  const [status, setStatus] = useState<{ msg: string; isError: boolean }>({
+    msg: "Loading Rust/WASM linguistic engine...",
+    isError: false,
+  });
+  const savePulse = useConfirmPulse();
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
-    localStorage.setItem(STORAGE_THEME_KEY, theme);
+    window.localStorage.setItem(STORAGE_THEME, theme);
   }, [theme]);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_CARDS_KEY, JSON.stringify(cards));
-  }, [cards]);
-
-  useEffect(() => {
-    localStorage.setItem(STORAGE_LISTS_KEY, JSON.stringify(lists));
-  }, [lists]);
-
-  useEffect(() => {
-    let active = true;
-    const init = async (): Promise<void> => {
-      const loaded = await loadGrammarAssets();
-      if (!active) return;
-      setAssets(loaded);
-      setCards((prev) => (prev.length > 0 ? prev : seedInitialCards(loaded)));
-      const initialHits = await searchOfflineDictionary("hablar", loaded);
-      if (!active) return;
-      if (initialHits.length > 0) {
-        setResults(initialHits);
-        setSelectedEntry(initialHits[0]);
-      } else {
-        const conj = conjugateSpanishVerb("hablar", loaded.irregularVerbs);
-        const fallback: DictionaryEntry = {
-          id: -1,
-          spanish: "hablar",
-          lower: "hablar",
-          unaccented: "hablar",
-          pos: "VERB",
-          english: ["to speak", "to talk"],
-          conjugations: conj,
-        };
-        setResults([fallback]);
-        setSelectedEntry(fallback);
-      }
-    };
-    void init();
-    return () => {
-      active = false;
+    let alive = true;
+    void ensureSpanishWasm().then(() => {
+      if (!alive) return;
+      const savedLists = window.localStorage.getItem(STORAGE_LISTS);
+      const savedCards = window.localStorage.getItem(STORAGE_CARDS);
+      const parsedLists = savedLists ? (JSON.parse(savedLists) as WordList[]) : DEFAULT_LISTS;
+      const parsedCards = savedCards ? (JSON.parse(savedCards) as StudyCard[]) : buildStarterCards();
+      setLists(parsedLists.length > 0 ? parsedLists : DEFAULT_LISTS);
+      setCards(parsedCards);
+      const starterEntry: DictionaryEntry = {
+        id: 1,
+        spanish: "hablar",
+        lower: "hablar",
+        unaccented: "hablar",
+        pos: "VERB",
+        english: ["to speak", "to talk"],
+      };
+      setResults([starterEntry]);
+      setSelectedEntry(starterEntry);
+      setPreviewCard(buildStudyCard(starterEntry, "starter"));
+      setReady(true);
+      setStatus({ msg: "Offline dictionary & grammar studio ready.", isError: false });
+    });
+    return (): void => {
+      alive = false;
     };
   }, []);
 
-  const handleLookup = async (term: string = query): Promise<void> => {
-    const clean = term.trim();
-    if (!clean) return;
-    setIsSearching(true);
-    setStatusMessage("");
-    const hits = await searchOfflineDictionary(clean, assets);
-    setIsSearching(false);
-    setResults(hits);
-    setSelectedEntry(hits[0] ?? null);
-    if (hits.length === 0) {
-      setStatusMessage(`No offline dictionary entry matched "${clean}". You can create a custom card manually.`);
+  useEffect(() => {
+    if (!ready) return;
+    window.localStorage.setItem(STORAGE_LISTS, JSON.stringify(lists));
+    window.localStorage.setItem(STORAGE_CARDS, JSON.stringify(cards));
+  }, [ready, lists, cards]);
+
+  const speakSpanish = (text: string): void => {
+    if ("speechSynthesis" in window) {
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "es-ES";
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(utter);
     }
+    setStatus({ msg: `Pronouncing "${text}"`, isError: false });
   };
 
-  const handleAddSelected = (): void => {
-    const source: DictionaryEntry = selectedEntry ?? {
-      id: -Date.now(),
-      spanish: query.trim(),
-      lower: query.trim().toLowerCase(),
-      unaccented: stripAccents(query),
-      pos: "OTHER",
-      english: ["custom card"],
-    };
-    if (!source.spanish) return;
-    const nextCard = buildStudyCard(source, assets, targetListId);
-    setCards((prev) => [nextCard, ...prev]);
-    addPulse.triggerPulse();
-    setStatusMessage(`Saved "${nextCard.spanish}" to deck.`);
-  };
-
-  const selectedCardPreview = useMemo(() => {
-    if (!selectedEntry) return null;
-    return buildStudyCard(selectedEntry, assets, targetListId);
-  }, [selectedEntry, assets, targetListId]);
-
-  const dueCards = useMemo(() => {
-    const now = Date.now();
-    const due = cards.filter((c) => c.dueAtMs <= now);
-    return due.length > 0 ? due : cards;
-  }, [cards]);
-
-  const currentReviewCard = dueCards.length > 0 ? dueCards[reviewIdx % dueCards.length] : null;
-
-  const handleRateReview = (rating: ReviewRating): void => {
-    if (!currentReviewCard) return;
-    const updated = scheduleNextReview(currentReviewCard, rating);
-    setCards((prev) => prev.map((c) => (c.id === updated.id ? updated : c)));
-    setReviewFlipped(false);
-    setReviewIdx((idx) => idx + 1);
-  };
-
-  const learnCard = cards.length > 0 ? cards[learnIdx % cards.length] : null;
-  const mcqOptions = useMemo(() => {
-    if (!learnCard) return [];
-    const pool = cards.filter((c) => c.id !== learnCard.id).slice(0, 3);
-    const items = [learnCard, ...pool].map((c) => ({
-      id: c.id,
-      text: c.english.join("; "),
-      correct: c.id === learnCard.id,
-    }));
-    return items.sort((a, b) => a.text.localeCompare(b.text));
-  }, [learnCard, cards]);
-
-  const handleExtractTokens = (): void => {
-    const tokens = extractUniqueSpanishTokens(paragraphText);
-    setExtractedTokens(tokens);
-  };
-
-  const handleCreateList = (): void => {
-    const clean = newListName.trim();
-    if (!clean) return;
-    const id = `list-${Date.now()}`;
-    setLists((prev) => [...prev, { id, name: clean }]);
-    setTargetListId(id);
-    setNewListName("");
-  };
-
-  const handleOpenEdit = (card: StudyCard): void => {
-    setEditingCard(card);
-    setEditSpanish(card.spanish);
-    setEditEnglish(card.english.join(", "));
-  };
-
-  const handleSaveEdit = (): void => {
-    if (!editingCard || !editSpanish.trim() || !editEnglish.trim()) return;
-    const updatedEnglish = editEnglish.split(",").map((s) => s.trim()).filter(Boolean);
-    setCards((prev) =>
-      prev.map((c) => (c.id === editingCard.id ? { ...c, spanish: editSpanish.trim(), english: updatedEnglish } : c)),
-    );
-    editPulse.triggerPulse();
-    setEditingCard(null);
-  };
-
-  const filteredCards = useMemo(() => {
-    const tok = stripAccents(listFilter);
-    if (!tok) return cards;
-    return cards.filter(
-      (c) => stripAccents(c.spanish).includes(tok) || c.english.some((m) => stripAccents(m).includes(tok)),
-    );
-  }, [cards, listFilter]);
-
-  const handleRestoreBackup = async (ev: React.ChangeEvent<HTMLInputElement>): Promise<void> => {
-    const file = ev.target.files?.[0];
-    if (!file) return;
+  const runLookup = async (override?: string): Promise<void> => {
+    const q = (override ?? query).trim();
+    if (!q || !ready || lookingUp) return;
+    setLookingUp(true);
+    setStatus({ msg: `Searching offline dictionary for "${q}"...`, isError: false });
     try {
-      const parsed = JSON.parse(await file.text()) as { cards?: StudyCard[]; lists?: WordList[] };
-      if (Array.isArray(parsed.cards)) setCards(parsed.cards);
-      if (Array.isArray(parsed.lists) && parsed.lists.length > 0) setLists(parsed.lists);
-      setStatusMessage("Backup restored locally.");
+      const found = await searchOfflineDictionary(q, (busy: boolean) => {
+        if (busy) {
+          setStatus({ msg: `Searching offline dictionary for "${q}"...`, isError: false });
+        }
+      });
+      setResults(found);
+      if (found.length > 0) {
+        setSelectedEntry(found[0]);
+        setPreviewCard(buildStudyCard(found[0], targetListId));
+        setStatus({ msg: `Found ${found.length} match(es) for "${q}".`, isError: false });
+      } else {
+        setSelectedEntry(null);
+        setPreviewCard(null);
+        setStatus({ msg: `No offline entry found for "${q}".`, isError: true });
+      }
     } catch {
-      setStatusMessage("Backup file is not valid AutoSpanish JSON.");
+      setResults([]);
+      setSelectedEntry(null);
+      setPreviewCard(null);
+      setStatus({ msg: `Dictionary lookup failed for "${q}".`, isError: true });
+    } finally {
+      setLookingUp(false);
     }
   };
+
+  const handleSaveCard = (): void => {
+    if (!selectedEntry) return;
+    const newCard = buildStudyCard(selectedEntry, targetListId);
+    setCards((prev) => {
+      if (prev.some((card) => card.spanish.toLowerCase() === newCard.spanish.toLowerCase())) {
+        return prev;
+      }
+      return [newCard, ...prev];
+    });
+    savePulse.triggerPulse();
+    setStatus({ msg: `Added "${newCard.spanish}" to list.`, isError: false });
+  };
+
+  const handleExportFormat = (format: "csv" | "anki" | "pdf" | "docx"): void => {
+    const scope = activeListId === "all" ? cards : cards.filter((card) => card.listId === activeListId);
+    if (format === "csv") {
+      downloadBytes("autospanish_vocab.csv", exportCardsToCsv(scope), "text/csv;charset=utf-8");
+    } else if (format === "anki") {
+      downloadBytes("autospanish_anki.tsv", exportCardsToAnkiTsv(scope), "text/tab-separated-values");
+    } else if (format === "pdf") {
+      downloadBytes("autospanish_vocab.pdf", exportCardsToPdf("AutoSpanish Vocabulary", scope), "application/pdf");
+    } else {
+      downloadBytes(
+        "autospanish_vocab.docx",
+        exportCardsToDocx("AutoSpanish Vocabulary", scope),
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      );
+    }
+    setStatus({ msg: `Exported ${scope.length} cards (${format.toUpperCase()}).`, isError: false });
+  };
+
+  const handleBackupJson = (): void => {
+    const raw = JSON.stringify({ formatVersion: 2, lists, cards }, null, 2);
+    downloadBytes("autospanish_backup.json", new TextEncoder().encode(raw), "application/json");
+    setStatus({ msg: "Downloaded deck JSON backup.", isError: false });
+  };
+
+  const handleRestoreFile = (file: File): void => {
+    void file.text().then((raw) => {
+      try {
+        const parsed = JSON.parse(raw) as { lists?: WordList[]; cards?: StudyCard[] };
+        if (!Array.isArray(parsed.lists) || !Array.isArray(parsed.cards)) {
+          setStatus({ msg: "Invalid backup JSON format.", isError: true });
+          return;
+        }
+        setLists(parsed.lists.length > 0 ? parsed.lists : DEFAULT_LISTS);
+        setCards(parsed.cards);
+        setStatus({ msg: `Restored ${parsed.cards.length} cards cleanly.`, isError: false });
+      } catch {
+        setStatus({ msg: "Could not parse backup JSON file.", isError: true });
+      }
+    });
+  };
+
+  const navButtons = [
+    <button key="lookup" id="nav.lookup" type="button" className={tab === "lookup" ? "ui-btn-primary" : undefined} onClick={(): void => setTab("lookup")}>
+      Lookup
+    </button>,
+    <button key="review" id="nav.review" type="button" className={tab === "review" ? "ui-btn-primary" : undefined} onClick={(): void => setTab("review")}>
+      Review ({cards.length})
+    </button>,
+    <button key="learn" id="nav.learn" type="button" className={tab === "learn" ? "ui-btn-primary" : undefined} onClick={(): void => setTab("learn")}>
+      Learn
+    </button>,
+    <button key="lists" id="nav.lists" type="button" className={tab === "lists" ? "ui-btn-primary" : undefined} onClick={(): void => setTab("lists")}>
+      Lists ({lists.length})
+    </button>,
+  ];
+
+  const moreActions = (
+    <>
+      <ThemeToggle
+        theme={theme}
+        testId="theme.toggle_btn"
+        onToggle={(): void => setTheme((prev) => (prev === "dark" ? "light" : "dark"))}
+      />
+      <button id="lists.backup_json" type="button" onClick={handleBackupJson}>
+        Backup JSON
+      </button>
+    </>
+  );
 
   return (
-    <div className="as-shell">
-      <header className="as-header">
-        <div className="as-brand">
-          <h1 className="ui-selectable-text">AutoSpanish Studio</h1>
-          <span className="as-muted ui-selectable-text">{cards.length} words saved offline</span>
-        </div>
-        <nav className="as-nav" aria-label="Workspaces">
-          <button
-            id="nav.lookup"
-            type="button"
-            className={tab === "lookup" ? "as-tab-active" : ""}
-            onClick={() => setTab("lookup")}
-          >
-            Add &amp; Lookup
-          </button>
-          <button
-            id="nav.review"
-            type="button"
-            className={tab === "review" ? "as-tab-active" : ""}
-            onClick={() => setTab("review")}
-          >
-            Smart Review ({dueCards.length})
-          </button>
-          <button
-            id="nav.learn"
-            type="button"
-            className={tab === "learn" ? "as-tab-active" : ""}
-            onClick={() => setTab("learn")}
-          >
-            Learn
-          </button>
-          <button
-            id="nav.lists"
-            type="button"
-            className={tab === "lists" ? "as-tab-active" : ""}
-            onClick={() => setTab("lists")}
-          >
-            Lists &amp; Export
-          </button>
-          <MoreOptionsMenu label="More options">
-            <div className="as-row">
-              <button
-                id="theme.toggle_btn"
-                type="button"
-                onClick={() => setTheme((cur) => (cur === "dark" ? "light" : "dark"))}
-              >
-                <IconCrossfade
-                  active={theme === "dark"}
-                  label="Theme mode"
-                  whenActive={<span>Switch to Light Theme</span>}
-                  whenIdle={<span>Switch to Dark Theme</span>}
-                />
-              </button>
-              <button
-                id="lists.backup_json"
-                type="button"
-                onClick={() => downloadText("autospanish-backup.json", JSON.stringify({ lists, cards }, null, 2), "application/json")}
-              >
-                Backup JSON
-              </button>
-            </div>
-          </MoreOptionsMenu>
-        </nav>
-      </header>
-
-      {statusMessage && (
-        <div role="status" className="as-success ui-selectable-text">
-          {statusMessage}
-        </div>
-      )}
-
-      {tab === "lookup" && (
-        <main className="as-workbench">
-          <section className="as-pane">
-            <form
-              className="as-row"
-              onSubmit={(ev) => {
-                ev.preventDefault();
-                void handleLookup();
-              }}
-            >
-              <input
-                id="search.input"
-                type="search"
-                aria-label="Spanish or English word lookup"
-                className="as-input-grow"
-                value={query}
-                onChange={(ev) => setQuery(ev.target.value)}
-                placeholder="Type Spanish or English word..."
-              />
-              <button id="search.lookup_btn" type="submit" disabled={isSearching} className="ui-btn-primary">
-                {isSearching ? "Searching..." : "Lookup"}
-              </button>
-            </form>
-
-            <div className="as-row">
-              <button
-                id="search.paragraph_toggle"
-                type="button"
-                aria-expanded={showParagraph}
-                onClick={() => setShowParagraph((cur) => !cur)}
-              >
-                {showParagraph ? "Hide Paragraph Extractor" : "Paste Paragraph"}
-              </button>
-            </div>
-
-            <ExpandMorph open={showParagraph}>
-              <div className="as-pane">
-                <textarea
-                  id="search.paragraph_input"
-                  aria-label="Spanish paragraph for word extraction"
-                  className="as-textarea"
-                  value={paragraphText}
-                  onChange={(ev) => setParagraphText(ev.target.value)}
-                  placeholder="Paste Spanish text to extract study candidates..."
-                />
-                <button id="search.extract_btn" type="button" onClick={handleExtractTokens}>
-                  Extract Words
-                </button>
-                {extractedTokens.length > 0 && (
-                  <div className="as-row">
-                    {extractedTokens.slice(0, 20).map((tok) => (
-                      <button
-                        key={tok}
-                        data-testid="search.token_chip"
-                        type="button"
-                        onClick={() => {
-                          setQuery(tok);
-                          void handleLookup(tok);
-                        }}
-                      >
-                        {tok}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </ExpandMorph>
-
-            <RubberBandScroll className="as-scroll-list">
-              {results.map((entry) => (
-                <button
-                  key={`${entry.id}-${entry.spanish}`}
-                  data-testid="search.entry_row"
-                  type="button"
-                  className="as-entry-btn"
-                  data-active={selectedEntry?.id === entry.id ? "true" : "false"}
-                  onClick={() => setSelectedEntry(entry)}
-                >
-                  <strong className="ui-selectable-text">{entry.spanish}</strong>
-                  <span className="as-muted ui-selectable-text">
-                    {entry.pos} - {entry.english.slice(0, 3).join("; ")}
-                  </span>
-                </button>
-              ))}
-            </RubberBandScroll>
-          </section>
-
-          <section className="as-pane">
-            {selectedCardPreview ? (
-              <>
-                <div className="as-row">
-                  <h2 className="ui-selectable-text">{selectedCardPreview.spanish}</h2>
-                  {selectedCardPreview.gender && (
-                    <span className="as-tag">{selectedCardPreview.gender === "f" ? "la (f)" : "el (m)"}</span>
-                  )}
-                  <span className="as-tag">{selectedCardPreview.pos}</span>
-                  <button
-                    id="card.speak_btn"
-                    type="button"
-                    onClick={() => speakSpanish(selectedCardPreview.spanish)}
-                  >
-                    Listen
-                  </button>
-                </div>
-
-                <div className="ui-selectable-text">{selectedCardPreview.english.join("; ")}</div>
-
-                {selectedCardPreview.plural && (
-                  <div className="as-muted ui-selectable-text">Plural: {selectedCardPreview.plural}</div>
-                )}
-
-                {selectedCardPreview.falseFriend && (
-                  <div className="as-warn-box ui-selectable-text">
-                    False friend alert: resembles &quot;{selectedCardPreview.falseFriend.lookLikeEnglish}&quot;, means{" "}
-                    <strong>{selectedCardPreview.falseFriend.actualMeaning}</strong> ({selectedCardPreview.falseFriend.note}).
-                  </div>
-                )}
-
-                {selectedCardPreview.serEstar && (
-                  <div className="as-warn-box ui-selectable-text">
-                    Ser vs Estar: ser = {selectedCardPreview.serEstar.ser}; estar = {selectedCardPreview.serEstar.estar}.
-                  </div>
-                )}
-
-                {selectedCardPreview.regional && (
-                  <div className="as-muted ui-selectable-text">{selectedCardPreview.regional.note}</div>
-                )}
-
-                {Object.keys(selectedCardPreview.conjugations).length > 0 && (
-                  <details>
-                    <summary>Verb Conjugation Table</summary>
-                    <div className="as-conj-grid">
-                      {Object.entries(selectedCardPreview.conjugations).map(([tense, forms]) => (
-                        <div key={tense} className="as-conj-cell">
-                          <strong className="ui-selectable-text">{tense}</strong>
-                          {pronounRows(forms).map((row) => (
-                            <div key={row.pronoun} className="as-muted ui-selectable-text">
-                              {row.pronoun}: {row.form}
-                            </div>
-                          ))}
-                        </div>
-                      ))}
-                    </div>
-                  </details>
-                )}
-
-                <div className="as-row">
-                  <select
-                    id="add_word.list_select"
-                    aria-label="Target vocabulary list"
-                    value={targetListId}
-                    onChange={(ev) => setTargetListId(ev.target.value)}
-                  >
-                    {lists.map((lst) => (
-                      <option key={lst.id} value={lst.id}>
-                        {lst.name}
-                      </option>
-                    ))}
-                  </select>
-                  <button
-                    id="add_word.save_btn"
-                    type="button"
-                    data-pulse={addPulse.pulseProps["data-pulse"]}
-                    className={`ui-btn-primary ${addPulse.pulseProps.className}`}
-                    onClick={handleAddSelected}
-                  >
-                    Add Word to Deck
-                  </button>
-                </div>
-              </>
-            ) : (
-              <div className="as-muted ui-selectable-text">Search or pick a Spanish headword to inspect grammar hints.</div>
-            )}
-          </section>
-        </main>
-      )}
-
-      {tab === "review" && (
-        <main className="as-study-panel">
-          {currentReviewCard ? (
-            <>
-              <div className="as-row">
-                <h2 className="ui-selectable-text">{currentReviewCard.spanish}</h2>
-                <span className="as-tag">{currentReviewCard.pos}</span>
-                <button
-                  id="review.speak_btn"
-                  type="button"
-                  onClick={() => speakSpanish(currentReviewCard.spanish)}
-                >
-                  Pronounce
-                </button>
-              </div>
-
-              <button
-                id="review.flip_btn"
-                type="button"
-                aria-expanded={reviewFlipped}
-                onClick={() => setReviewFlipped((cur) => !cur)}
-              >
-                {reviewFlipped ? "Hide Answer" : "Reveal Answer"}
-              </button>
-
-              <ExpandMorph open={reviewFlipped}>
-                <div className="as-pane">
-                  <strong className="ui-selectable-text">{currentReviewCard.english.join("; ")}</strong>
-                  {currentReviewCard.falseFriend && (
-                    <div className="as-warn-box ui-selectable-text">{currentReviewCard.falseFriend.note}</div>
-                  )}
-                  <div className="as-row">
-                    <button id="review.rate_again" type="button" onClick={() => handleRateReview("again")}>
-                      Again
-                    </button>
-                    <button id="review.rate_hard" type="button" onClick={() => handleRateReview("hard")}>
-                      Hard
-                    </button>
-                    <button id="review.rate_good" type="button" className="ui-btn-primary" onClick={() => handleRateReview("good")}>
-                      Good
-                    </button>
-                    <button id="review.rate_easy" type="button" onClick={() => handleRateReview("easy")}>
-                      Easy
-                    </button>
-                  </div>
-                </div>
-              </ExpandMorph>
-            </>
-          ) : (
-            <div className="as-muted ui-selectable-text">Add cards from Lookup to start Smart Review.</div>
-          )}
-        </main>
-      )}
-
-      {tab === "learn" && (
-        <main className="as-study-panel">
-          <div className="as-row">
-            <button
-              id="learn.mode_mcq"
-              type="button"
-              className={learnMode === "mcq" ? "as-tab-active" : ""}
-              onClick={() => {
-                setLearnMode("mcq");
-                setLearnFeedback("");
-              }}
-            >
-              Multiple Choice
-            </button>
-            <button
-              id="learn.mode_type"
-              type="button"
-              className={learnMode === "type" ? "as-tab-active" : ""}
-              onClick={() => {
-                setLearnMode("type");
-                setLearnFeedback("");
-              }}
-            >
-              Type Spanish
-            </button>
-          </div>
-
-          {learnCard ? (
-            <>
-              <h2 className="ui-selectable-text">
-                {learnMode === "mcq" ? learnCard.spanish : learnCard.english.join("; ")}
-              </h2>
-              {learnMode === "mcq" ? (
-                <div className="as-row">
-                  {mcqOptions.map((opt) => (
-                    <button
-                      key={opt.id}
-                      data-testid="learn.mcq_option"
-                      type="button"
-                      onClick={() => {
-                        setLearnFeedback(opt.correct ? "Correct." : `Answer: ${learnCard.english.join("; ")}`);
-                        setLearnIdx((idx) => idx + 1);
-                      }}
-                    >
-                      {opt.text}
-                    </button>
-                  ))}
-                </div>
-              ) : (
-                <form
-                  className="as-row"
-                  onSubmit={(ev) => {
-                    ev.preventDefault();
-                    const res = checkTypedAnswer(learnCard.spanish, typedGuess);
-                    setLearnFeedback(
-                      res.exact
-                        ? "Exact match."
-                        : res.near
-                          ? `Close (check accent marks): ${learnCard.spanish}`
-                          : `Expected: ${learnCard.spanish}`,
-                    );
-                    setTypedGuess("");
-                    setLearnIdx((idx) => idx + 1);
-                  }}
-                >
-                  <input
-                    id="learn.type_input"
-                    type="text"
-                    aria-label="Type the Spanish translation"
-                    value={typedGuess}
-                    onChange={(ev) => setTypedGuess(ev.target.value)}
-                    placeholder="Type Spanish word..."
-                  />
-                  <button id="learn.submit_btn" type="submit" className="ui-btn-primary">
-                    Check Answer
-                  </button>
-                </form>
-              )}
-              {learnFeedback && <div className="as-success ui-selectable-text">{learnFeedback}</div>}
-            </>
-          ) : (
-            <div className="as-muted ui-selectable-text">No cards available yet.</div>
-          )}
-        </main>
-      )}
-
-      {tab === "lists" && (
-        <main className="as-pane">
-          <div className="as-row">
-            <input
-              id="lists.filter_input"
-              type="search"
-              aria-label="Filter saved cards"
-              value={listFilter}
-              onChange={(ev) => setListFilter(ev.target.value)}
-              placeholder="Filter saved words..."
-            />
-            <input
-              id="lists.create_input"
-              type="text"
-              aria-label="New vocabulary list name"
-              value={newListName}
-              onChange={(ev) => setNewListName(ev.target.value)}
-              placeholder="New list name..."
-            />
-            <button id="lists.create_btn" type="button" onClick={handleCreateList}>
-              Create List
-            </button>
-          </div>
-
-          <div className="as-row">
-            <button
-              id="lists.export_csv"
-              type="button"
-              onClick={() => downloadText("autospanish-cards.csv", exportCardsToCsv(filteredCards), "text/csv")}
-            >
-              Export CSV
-            </button>
-            <button
-              id="lists.export_anki"
-              type="button"
-              onClick={() => downloadText("autospanish-anki.tsv", exportCardsToAnkiTsv(filteredCards), "text/tab-separated-values")}
-            >
-              Export Anki TSV
-            </button>
-            <input
-              ref={restoreRef}
-              id="lists.restore_input"
-              type="file"
-              aria-label="Restore JSON backup file"
-              accept="application/json"
-              onChange={(ev) => void handleRestoreBackup(ev)}
-            />
-          </div>
-
-          <RubberBandScroll className="as-scroll-list">
-            {filteredCards.map((card) => (
-              <div key={card.id} className="as-entry-btn">
-                <div className="as-row">
-                  <strong className="ui-selectable-text">{card.spanish}</strong>
-                  <span className="as-tag">{card.pos}</span>
-                  <button data-testid="lists.edit_btn" type="button" onClick={() => handleOpenEdit(card)}>
-                    Edit
-                  </button>
-                  <button
-                    data-testid="lists.delete_btn"
-                    type="button"
-                    onClick={() => setCards((prev) => prev.filter((item) => item.id !== card.id))}
-                  >
-                    Delete
-                  </button>
-                </div>
-                <span className="as-muted ui-selectable-text">{card.english.join("; ")}</span>
-              </div>
-            ))}
-          </RubberBandScroll>
-        </main>
-      )}
-
-      <MaskRevealDialog open={editingCard !== null} title="Edit Flashcard" onClose={() => setEditingCard(null)}>
-        <div className="as-pane">
-          <input
-            id="edit_word.spanish_input"
-            type="text"
-            aria-label="Spanish word"
-            value={editSpanish}
-            onChange={(ev) => setEditSpanish(ev.target.value)}
-          />
-          <input
-            id="edit_word.english_input"
-            type="text"
-            aria-label="English meanings"
-            value={editEnglish}
-            onChange={(ev) => setEditEnglish(ev.target.value)}
-          />
-          <div className="as-row">
-            <button
-              id="edit_word.save_btn"
-              type="button"
-              data-pulse={editPulse.pulseProps["data-pulse"]}
-              className={`ui-btn-primary ${editPulse.pulseProps.className}`}
-              onClick={handleSaveEdit}
-            >
-              Save Changes
-            </button>
-          </div>
-        </div>
-      </MaskRevealDialog>
-    </div>
+    <AppShell
+      markText="ES"
+      title="AutoSpanish"
+      subtitle="Unified Rust + WASM grammar enrichment, conjugation, and SM-2 spaced repetition"
+      headerActions={<ToolbarWithDisclosure primaryActions={navButtons} secondaryActions={moreActions} />}
+    >
+      <ErrorBanner message={status.msg} isError={status.isError} />
+      {ready
+        ? renderActiveTab(tab, {
+            query,
+            onChangeQuery: setQuery,
+            onSubmitLookup: (): void => {
+              void runLookup();
+            },
+            lookingUp,
+            results,
+            selectedEntry,
+            previewCard,
+            onSelectEntry: (entry: DictionaryEntry): void => {
+              setSelectedEntry(entry);
+              setPreviewCard(buildStudyCard(entry, targetListId));
+            },
+            lists,
+            targetListId,
+            onChangeTargetList: setTargetListId,
+            onSaveCard: handleSaveCard,
+            savePulseProps: savePulse.pulseProps,
+            paragraphInput,
+            onChangeParagraph: setParagraphInput,
+            extractedTokens,
+            onExtractParagraph: (): void => setExtractedTokens(extractUniqueSpanishTokens(paragraphInput)),
+            onPickToken: (tok: string): void => {
+              setQuery(tok);
+              void runLookup(tok);
+            },
+            onSpeak: speakSpanish,
+            cards,
+            onRate: (cardId: string, rating: ReviewRating): void => {
+              setCards((prev) => prev.map((card) => (card.id === cardId ? scheduleNextReview(card, rating) : card)));
+            },
+            onGoLookup: (): void => setTab("lookup"),
+            activeListId,
+            onSelectList: setActiveListId,
+            onCreateList: (name: string): void => {
+              const id = `list-${Date.now()}`;
+              setLists((prev) => [...prev, { id, name }]);
+              setTargetListId(id);
+              setStatus({ msg: `Created list "${name}".`, isError: false });
+            },
+            onRestoreBackupFile: handleRestoreFile,
+            onExportFormat: handleExportFormat,
+            onEditWord: (cardId: string, spanish: string, english: string[]): void => {
+              setCards((prev) => prev.map((card) => (card.id === cardId ? { ...card, spanish, english } : card)));
+              setStatus({ msg: `Updated "${spanish}".`, isError: false });
+            },
+            onDeleteWord: (cardId: string): void => {
+              setCards((prev) => prev.filter((card) => card.id !== cardId));
+              setStatus({ msg: "Deleted word from study deck.", isError: false });
+            },
+          })
+        : null}
+    </AppShell>
   );
 }

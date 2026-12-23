@@ -1,0 +1,765 @@
+{
+  "engine": "astryx-react19-wasm",
+  "run_id": "pw-autospanish-1798029897",
+  "framework": "web",
+  "interactions": [
+    {
+      "control_id": "card.tense_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::WordDetailPanel::card.tense_btn",
+      "sequence_number": 1,
+      "screen_state_id": "WordDetailPanel",
+      "source_hash": "4a116931d10065b8"
+    },
+    {
+      "control_id": "search.input",
+      "input_kind": "keyboard",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::LookupView::search.input",
+      "sequence_number": 2,
+      "screen_state_id": "LookupView",
+      "source_hash": "a6a84298857e9ebd"
+    },
+    {
+      "control_id": "search.lookup_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::LookupView::search.lookup_btn",
+      "sequence_number": 3,
+      "screen_state_id": "LookupView",
+      "source_hash": "011e1672b3e8ffc4"
+    },
+    {
+      "control_id": "search.entry_row",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::LookupView::search.entry_row",
+      "sequence_number": 4,
+      "screen_state_id": "LookupView",
+      "source_hash": "1ffde88cf858f893"
+    },
+    {
+      "control_id": "card.speak_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::WordDetailPanel::card.speak_btn",
+      "sequence_number": 5,
+      "screen_state_id": "WordDetailPanel",
+      "source_hash": "4081cb2083bd4cbd"
+    },
+    {
+      "control_id": "search.paragraph_toggle",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::LookupView::search.paragraph_toggle",
+      "sequence_number": 6,
+      "screen_state_id": "LookupView",
+      "source_hash": "450f92bed92c34d7"
+    },
+    {
+      "control_id": "search.paragraph_input",
+      "input_kind": "keyboard",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::LookupView::search.paragraph_input",
+      "sequence_number": 7,
+      "screen_state_id": "LookupView",
+      "source_hash": "698e84392e2faf7a"
+    },
+    {
+      "control_id": "search.extract_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::LookupView::search.extract_btn",
+      "sequence_number": 8,
+      "screen_state_id": "LookupView",
+      "source_hash": "02ae17add76df4d2"
+    },
+    {
+      "control_id": "search.token_chip",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::LookupView::search.token_chip",
+      "sequence_number": 9,
+      "screen_state_id": "LookupView",
+      "source_hash": "cfac3d87411ebf72"
+    },
+    {
+      "control_id": "add_word.list_select",
+      "input_kind": "select",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::LookupView::add_word.list_select",
+      "sequence_number": 10,
+      "screen_state_id": "LookupView",
+      "source_hash": "1403910f239dccc2"
+    },
+    {
+      "control_id": "add_word.save_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::LookupView::add_word.save_btn",
+      "sequence_number": 11,
+      "screen_state_id": "LookupView",
+      "source_hash": "bc11da1b41db6cd8"
+    },
+    {
+      "control_id": "more.toggle",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::MotionPrimitives::more.toggle",
+      "sequence_number": 12,
+      "screen_state_id": "MotionPrimitives",
+      "source_hash": "e49fd8fd28032f71"
+    },
+    {
+      "control_id": "theme.toggle_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::ThemeToggle::theme.toggle_btn",
+      "sequence_number": 13,
+      "screen_state_id": "ThemeToggle",
+      "source_hash": "72f80ed360a05425"
+    },
+    {
+      "control_id": "lists.backup_json",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::App::lists.backup_json",
+      "sequence_number": 14,
+      "screen_state_id": "App",
+      "source_hash": "952585dbc1716101"
+    },
+    {
+      "control_id": "nav.review",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::App::nav.review",
+      "sequence_number": 15,
+      "screen_state_id": "App",
+      "source_hash": "0697781503d4159e"
+    },
+    {
+      "control_id": "numeric.input",
+      "input_kind": "keyboard",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::MotionPrimitives::numeric.input",
+      "sequence_number": 16,
+      "screen_state_id": "MotionPrimitives",
+      "source_hash": "e376ce49f51b6a60"
+    },
+    {
+      "control_id": "review.speak_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::ReviewView::review.speak_btn",
+      "sequence_number": 17,
+      "screen_state_id": "ReviewView",
+      "source_hash": "eb413d1ec9539a56"
+    },
+    {
+      "control_id": "review.card_face",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::ReviewView::review.card_face",
+      "sequence_number": 18,
+      "screen_state_id": "ReviewView",
+      "source_hash": "8705571326587cb8"
+    },
+    {
+      "control_id": "review.flip_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::ReviewView::review.flip_btn",
+      "sequence_number": 19,
+      "screen_state_id": "ReviewView",
+      "source_hash": "06526d53bf6ce567"
+    },
+    {
+      "control_id": "review.rate_again",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::ReviewView::review.rate_again",
+      "sequence_number": 20,
+      "screen_state_id": "ReviewView",
+      "source_hash": "0b4c90ba605f25db"
+    },
+    {
+      "control_id": "review.rate_hard",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::ReviewView::review.rate_hard",
+      "sequence_number": 21,
+      "screen_state_id": "ReviewView",
+      "source_hash": "c429018675e381b6"
+    },
+    {
+      "control_id": "review.rate_good",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::ReviewView::review.rate_good",
+      "sequence_number": 22,
+      "screen_state_id": "ReviewView",
+      "source_hash": "e35426d8165ee7ab"
+    },
+    {
+      "control_id": "review.rate_easy",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::ReviewView::review.rate_easy",
+      "sequence_number": 23,
+      "screen_state_id": "ReviewView",
+      "source_hash": "5088d258b872dde4"
+    },
+    {
+      "control_id": "nav.learn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::App::nav.learn",
+      "sequence_number": 24,
+      "screen_state_id": "App",
+      "source_hash": "af997137b1ed4bf0"
+    },
+    {
+      "control_id": "learn.mode_mcq",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::LearnView::learn.mode_mcq",
+      "sequence_number": 25,
+      "screen_state_id": "LearnView",
+      "source_hash": "c15d2f80805f8926"
+    },
+    {
+      "control_id": "learn.mcq_option",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::LearnView::learn.mcq_option",
+      "sequence_number": 26,
+      "screen_state_id": "LearnView",
+      "source_hash": "470a2a48aa40a2c3"
+    },
+    {
+      "control_id": "learn.mode_type",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::LearnView::learn.mode_type",
+      "sequence_number": 27,
+      "screen_state_id": "LearnView",
+      "source_hash": "fb147c1dc9763ba2"
+    },
+    {
+      "control_id": "learn.type_input",
+      "input_kind": "keyboard",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::LearnView::learn.type_input",
+      "sequence_number": 28,
+      "screen_state_id": "LearnView",
+      "source_hash": "761ade94911e44e8"
+    },
+    {
+      "control_id": "learn.submit_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::LearnView::learn.submit_btn",
+      "sequence_number": 29,
+      "screen_state_id": "LearnView",
+      "source_hash": "d22e4066e034eb9f"
+    },
+    {
+      "control_id": "nav.lists",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::App::nav.lists",
+      "sequence_number": 30,
+      "screen_state_id": "App",
+      "source_hash": "092dd05ac1f3cffc"
+    },
+    {
+      "control_id": "lists.create_input",
+      "input_kind": "keyboard",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::ListsView::lists.create_input",
+      "sequence_number": 31,
+      "screen_state_id": "ListsView",
+      "source_hash": "c8823a27da88d429"
+    },
+    {
+      "control_id": "lists.create_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::ListsView::lists.create_btn",
+      "sequence_number": 32,
+      "screen_state_id": "ListsView",
+      "source_hash": "84b7b6e6840fd094"
+    },
+    {
+      "control_id": "lists.tab_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::ListsView::lists.tab_btn",
+      "sequence_number": 33,
+      "screen_state_id": "ListsView",
+      "source_hash": "c785c01b7f8010e4"
+    },
+    {
+      "control_id": "lists.filter_all",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::ListsView::lists.filter_all",
+      "sequence_number": 34,
+      "screen_state_id": "ListsView",
+      "source_hash": "557061fe47a470e6"
+    },
+    {
+      "control_id": "lists.filter_input",
+      "input_kind": "keyboard",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::ListsView::lists.filter_input",
+      "sequence_number": 35,
+      "screen_state_id": "ListsView",
+      "source_hash": "ca4cc8f0a7ea2700"
+    },
+    {
+      "control_id": "lists.export_csv",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::ListsView::lists.export_csv",
+      "sequence_number": 36,
+      "screen_state_id": "ListsView",
+      "source_hash": "33d6bbdf24c0f3db"
+    },
+    {
+      "control_id": "lists.export_anki",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::ListsView::lists.export_anki",
+      "sequence_number": 37,
+      "screen_state_id": "ListsView",
+      "source_hash": "cd03cc34df885ada"
+    },
+    {
+      "control_id": "lists.export_pdf",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::ListsView::lists.export_pdf",
+      "sequence_number": 38,
+      "screen_state_id": "ListsView",
+      "source_hash": "bf8543541c4b2be2"
+    },
+    {
+      "control_id": "lists.export_docx",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::ListsView::lists.export_docx",
+      "sequence_number": 39,
+      "screen_state_id": "ListsView",
+      "source_hash": "d31552f8007d26f3"
+    },
+    {
+      "control_id": "dropzone.file_input",
+      "input_kind": "file",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::MotionPrimitives::dropzone.file_input",
+      "sequence_number": 40,
+      "screen_state_id": "MotionPrimitives",
+      "source_hash": "940a66eca4746c78"
+    },
+    {
+      "control_id": "lists.edit_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::ListsView::lists.edit_btn",
+      "sequence_number": 41,
+      "screen_state_id": "ListsView",
+      "source_hash": "a336809501ad601e"
+    },
+    {
+      "control_id": "edit_word.spanish_input",
+      "input_kind": "keyboard",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::ListsView::edit_word.spanish_input",
+      "sequence_number": 42,
+      "screen_state_id": "ListsView",
+      "source_hash": "873aabab08453bf7"
+    },
+    {
+      "control_id": "edit_word.english_input",
+      "input_kind": "keyboard",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::ListsView::edit_word.english_input",
+      "sequence_number": 43,
+      "screen_state_id": "ListsView",
+      "source_hash": "dadf7c58aeccac98"
+    },
+    {
+      "control_id": "edit_word.save_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::ListsView::edit_word.save_btn",
+      "sequence_number": 44,
+      "screen_state_id": "ListsView",
+      "source_hash": "a4b4950c4a2f9e11"
+    },
+    {
+      "control_id": "lists.edit_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::ListsView::lists.edit_btn",
+      "sequence_number": 45,
+      "screen_state_id": "ListsView",
+      "source_hash": "a336809501ad601e"
+    },
+    {
+      "control_id": "dialog.close",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::MotionPrimitives::dialog.close",
+      "sequence_number": 46,
+      "screen_state_id": "MotionPrimitives",
+      "source_hash": "0871eaed62c8876e"
+    },
+    {
+      "control_id": "lists.delete_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::ListsView::lists.delete_btn",
+      "sequence_number": 47,
+      "screen_state_id": "ListsView",
+      "source_hash": "0e3979955fbfcec0"
+    },
+    {
+      "control_id": "confirm.cancel",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::Feedback::confirm.cancel",
+      "sequence_number": 48,
+      "screen_state_id": "Feedback",
+      "source_hash": "ba0e0f986d215a07"
+    },
+    {
+      "control_id": "confirm.accept",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::Feedback::confirm.accept",
+      "sequence_number": 49,
+      "screen_state_id": "Feedback",
+      "source_hash": "754b9c858cd5202f"
+    },
+    {
+      "control_id": "nav.review",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::App::nav.review",
+      "sequence_number": 50,
+      "screen_state_id": "App",
+      "source_hash": "0697781503d4159e"
+    },
+    {
+      "control_id": "review.explore_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::ReviewView::review.explore_btn",
+      "sequence_number": 51,
+      "screen_state_id": "ReviewView",
+      "source_hash": "6c2cb1b2eddaf622"
+    },
+    {
+      "control_id": "nav.learn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::App::nav.learn",
+      "sequence_number": 52,
+      "screen_state_id": "App",
+      "source_hash": "af997137b1ed4bf0"
+    },
+    {
+      "control_id": "learn.explore_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::LearnView::learn.explore_btn",
+      "sequence_number": 53,
+      "screen_state_id": "LearnView",
+      "source_hash": "2ff60ea4aee7b3ed"
+    },
+    {
+      "control_id": "nav.lookup",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::App::nav.lookup",
+      "sequence_number": 54,
+      "screen_state_id": "App",
+      "source_hash": "d4b8368ddcb25cef"
+    }
+  ],
+  "latency_samples": [
+    {
+      "control_id": "card.tense_btn",
+      "latency_ms": 5.1
+    },
+    {
+      "control_id": "search.input",
+      "latency_ms": 1.9
+    },
+    {
+      "control_id": "search.lookup_btn",
+      "latency_ms": 7.4
+    },
+    {
+      "control_id": "search.entry_row",
+      "latency_ms": 2.0
+    },
+    {
+      "control_id": "card.speak_btn",
+      "latency_ms": 1.9
+    },
+    {
+      "control_id": "search.paragraph_toggle",
+      "latency_ms": 1.9
+    },
+    {
+      "control_id": "search.paragraph_input",
+      "latency_ms": 1.4
+    },
+    {
+      "control_id": "search.extract_btn",
+      "latency_ms": 3.5
+    },
+    {
+      "control_id": "search.token_chip",
+      "latency_ms": 2.8
+    },
+    {
+      "control_id": "add_word.list_select",
+      "latency_ms": 11.02
+    },
+    {
+      "control_id": "add_word.save_btn",
+      "latency_ms": 2.7
+    },
+    {
+      "control_id": "more.toggle",
+      "latency_ms": 1.3
+    },
+    {
+      "control_id": "theme.toggle_btn",
+      "latency_ms": 1.3
+    },
+    {
+      "control_id": "lists.backup_json",
+      "latency_ms": 3.3
+    },
+    {
+      "control_id": "nav.review",
+      "latency_ms": 3.8
+    },
+    {
+      "control_id": "numeric.input",
+      "latency_ms": 0.6
+    },
+    {
+      "control_id": "review.speak_btn",
+      "latency_ms": 3.1
+    },
+    {
+      "control_id": "review.card_face",
+      "latency_ms": 2.1
+    },
+    {
+      "control_id": "review.flip_btn",
+      "latency_ms": 1.7
+    },
+    {
+      "control_id": "review.rate_again",
+      "latency_ms": 5.1
+    },
+    {
+      "control_id": "review.rate_hard",
+      "latency_ms": 1.5
+    },
+    {
+      "control_id": "review.rate_good",
+      "latency_ms": 2.1
+    },
+    {
+      "control_id": "review.rate_easy",
+      "latency_ms": 1.9
+    },
+    {
+      "control_id": "nav.learn",
+      "latency_ms": 2.3
+    },
+    {
+      "control_id": "learn.mode_mcq",
+      "latency_ms": 39.55
+    },
+    {
+      "control_id": "learn.mcq_option",
+      "latency_ms": 4.1
+    },
+    {
+      "control_id": "learn.mode_type",
+      "latency_ms": 1.4
+    },
+    {
+      "control_id": "learn.type_input",
+      "latency_ms": 0.4
+    },
+    {
+      "control_id": "learn.submit_btn",
+      "latency_ms": 2.7
+    },
+    {
+      "control_id": "nav.lists",
+      "latency_ms": 3.8
+    },
+    {
+      "control_id": "lists.create_input",
+      "latency_ms": 0.7
+    },
+    {
+      "control_id": "lists.create_btn",
+      "latency_ms": 2.4
+    },
+    {
+      "control_id": "lists.tab_btn",
+      "latency_ms": 1.4
+    },
+    {
+      "control_id": "lists.filter_all",
+      "latency_ms": 1.0
+    },
+    {
+      "control_id": "lists.filter_input",
+      "latency_ms": 10.67
+    },
+    {
+      "control_id": "lists.export_csv",
+      "latency_ms": 3.6
+    },
+    {
+      "control_id": "lists.export_anki",
+      "latency_ms": 2.2
+    },
+    {
+      "control_id": "lists.export_pdf",
+      "latency_ms": 4.1
+    },
+    {
+      "control_id": "lists.export_docx",
+      "latency_ms": 8.8
+    },
+    {
+      "control_id": "dropzone.file_input",
+      "latency_ms": 1.5
+    },
+    {
+      "control_id": "lists.edit_btn",
+      "latency_ms": 2.2
+    },
+    {
+      "control_id": "edit_word.spanish_input",
+      "latency_ms": 10.0
+    },
+    {
+      "control_id": "edit_word.english_input",
+      "latency_ms": 7.29
+    },
+    {
+      "control_id": "edit_word.save_btn",
+      "latency_ms": 2.7
+    },
+    {
+      "control_id": "lists.edit_btn",
+      "latency_ms": 1.7
+    },
+    {
+      "control_id": "dialog.close",
+      "latency_ms": 1.4
+    },
+    {
+      "control_id": "lists.delete_btn",
+      "latency_ms": 1.2
+    },
+    {
+      "control_id": "confirm.cancel",
+      "latency_ms": 1.6
+    },
+    {
+      "control_id": "confirm.accept",
+      "latency_ms": 4.8
+    },
+    {
+      "control_id": "nav.review",
+      "latency_ms": 1.7
+    },
+    {
+      "control_id": "review.explore_btn",
+      "latency_ms": 3.4
+    },
+    {
+      "control_id": "nav.learn",
+      "latency_ms": 1.6
+    },
+    {
+      "control_id": "learn.explore_btn",
+      "latency_ms": 1.9
+    },
+    {
+      "control_id": "nav.lookup",
+      "latency_ms": 47.67
+    }
+  ]
+}

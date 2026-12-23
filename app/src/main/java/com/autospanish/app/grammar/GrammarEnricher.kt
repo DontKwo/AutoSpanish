@@ -2,6 +2,10 @@ package com.autospanish.app.grammar
 
 import com.autospanish.app.data.Gender
 import com.autospanish.app.data.PartOfSpeech
+import uniffi.spanish_uniffi.FfiDictionaryEntry
+import uniffi.spanish_uniffi.FfiGender
+import uniffi.spanish_uniffi.FfiPartOfSpeech
+import uniffi.spanish_uniffi.uniffiEnrichGrammar
 
 data class EnrichedGrammar(
     val gender: Gender = Gender.NONE,
@@ -18,6 +22,30 @@ data class EnrichedGrammar(
     val prepositionPairing: String? = null,
 )
 
+internal fun DictionaryEntry.toFfi(): FfiDictionaryEntry = FfiDictionaryEntry(
+    spanish = spanish,
+    english = english,
+    pos = pos,
+    profession = profession,
+    feminineForm = feminineForm,
+    masculineForm = masculineForm,
+    invariable = invariable,
+    gender = gender,
+    pluralForm = pluralForm,
+    conjugationTable = conjugationTable,
+    exampleSentences = exampleSentences,
+    synonyms = synonyms,
+    antonyms = antonyms,
+)
+
+internal fun PartOfSpeech.toFfi(): FfiPartOfSpeech = when (this) {
+    PartOfSpeech.NOUN -> FfiPartOfSpeech.NOUN
+    PartOfSpeech.VERB -> FfiPartOfSpeech.VERB
+    PartOfSpeech.ADJECTIVE -> FfiPartOfSpeech.ADJECTIVE
+    PartOfSpeech.ADVERB -> FfiPartOfSpeech.ADVERB
+    PartOfSpeech.OTHER -> FfiPartOfSpeech.OTHER
+}
+
 object GrammarEnricher {
 
     fun enrich(
@@ -27,160 +55,36 @@ object GrammarEnricher {
         dictionaries: AssetDictionaries,
         professionEntry: DictionaryEntry?,
     ): EnrichedGrammar {
-        val falseFriend = dictionaries.falseFriends[spanish.lowercase()]?.let {
-            "Looks like English \"${it.lookLikeEnglish}\" but means \"${it.actualMeaning}\". (${it.note})"
-        }
-        val regionalNote = dictionaries.regionalVariants[spanish.lowercase()]?.let {
-            "In Spain, often \"${it.spain}\" instead. ${it.note}"
-        }
-        // Prefer the source dictionary's own synonyms/antonyms; only derive synonyms by
-        // reverse-gloss lookup when the source didn't record any.
-        val sourcedSynonyms = professionEntry?.synonyms
-        val synonyms = if (!sourcedSynonyms.isNullOrEmpty()) {
-            sourcedSynonyms
-        } else {
+        val reverseSynonyms = if (professionEntry?.synonyms.isNullOrEmpty()) {
             findSynonyms(spanish, englishMeanings, pos, dictionaries)
-        }
-
-        return when (pos) {
-            PartOfSpeech.NOUN -> enrichNoun(spanish, professionEntry, falseFriend, regionalNote, synonyms)
-            PartOfSpeech.ADJECTIVE -> enrichAdjective(spanish, dictionaries, professionEntry, falseFriend, regionalNote, synonyms)
-            PartOfSpeech.VERB -> enrichVerb(spanish, dictionaries, professionEntry, falseFriend, regionalNote, synonyms)
-            else -> EnrichedGrammar(falseFriendWarning = falseFriend, regionalNote = regionalNote, synonyms = synonyms)
-        }
-    }
-
-    private fun enrichNoun(
-        spanish: String,
-        professionEntry: DictionaryEntry?,
-        falseFriend: String?,
-        regionalNote: String?,
-        synonyms: List<String>,
-    ): EnrichedGrammar {
-        if (professionEntry != null && professionEntry.profession) {
-            val plural = professionEntry.pluralForm ?: GenderHeuristic.pluralize(spanish)
-            return when {
-                professionEntry.invariable -> EnrichedGrammar(
-                    gender = Gender.NONE,
-                    article = "el/la",
-                    plural = plural,
-                    falseFriendWarning = falseFriend,
-                    regionalNote = regionalNote,
-                    synonyms = synonyms,
-                )
-                professionEntry.feminineForm != null -> EnrichedGrammar(
-                    gender = Gender.MASCULINE,
-                    article = "el",
-                    plural = plural,
-                    counterpartForm = professionEntry.feminineForm,
-                    falseFriendWarning = falseFriend,
-                    regionalNote = regionalNote,
-                    synonyms = synonyms,
-                )
-                professionEntry.masculineForm != null -> EnrichedGrammar(
-                    gender = Gender.FEMININE,
-                    article = "la",
-                    plural = plural,
-                    counterpartForm = professionEntry.masculineForm,
-                    falseFriendWarning = falseFriend,
-                    regionalNote = regionalNote,
-                    synonyms = synonyms,
-                )
-                else -> enrichPlainNoun(spanish, professionEntry, falseFriend, regionalNote, synonyms)
-            }
-        }
-        return enrichPlainNoun(spanish, professionEntry, falseFriend, regionalNote, synonyms)
-    }
-
-    private fun enrichPlainNoun(
-        spanish: String,
-        dictEntry: DictionaryEntry?,
-        falseFriend: String?,
-        regionalNote: String?,
-        synonyms: List<String>,
-    ): EnrichedGrammar {
-        // Prefer the gender/plural the source dictionary states directly; only fall back to the
-        // suffix heuristic when the dictionary didn't record it.
-        val genderResult = when (dictEntry?.gender) {
-            "m" -> GenderResult(Gender.MASCULINE, "el")
-            "f" -> GenderResult(Gender.FEMININE, "la")
-            else -> GenderHeuristic.resolve(spanish)
-        }
-        return EnrichedGrammar(
-            gender = genderResult.gender,
-            article = genderResult.article,
-            plural = dictEntry?.pluralForm ?: GenderHeuristic.pluralize(spanish),
-            falseFriendWarning = falseFriend,
-            regionalNote = regionalNote,
-            synonyms = synonyms,
-        )
-    }
-
-    private fun enrichAdjective(
-        spanish: String,
-        dictionaries: AssetDictionaries,
-        dictEntry: DictionaryEntry?,
-        falseFriend: String?,
-        regionalNote: String?,
-        synonyms: List<String>,
-    ): EnrichedGrammar {
-        val serEstar = dictionaries.serEstarAdjectives[spanish.lowercase()]?.let {
-            "ser = ${it.ser}  /  estar = ${it.estar}"
-        }
-        // Prefer the source dictionary's own invariable flag / feminine form; only fall back to
-        // the suffix heuristic (and its small hand-curated exception list) when the source lacks it.
-        val counterpart = when {
-            dictEntry?.invariable == true -> null
-            dictEntry?.feminineForm != null -> dictEntry.feminineForm.takeIf { it != spanish }
-            else -> AdjectiveFormGenerator.resolve(spanish).let { if (it.feminine != it.masculine) it.feminine else null }
-        }
-        return EnrichedGrammar(
-            counterpartForm = counterpart,
-            serEstarHint = serEstar,
-            falseFriendWarning = falseFriend,
-            regionalNote = regionalNote,
-            synonyms = synonyms,
-        )
-    }
-
-    private fun enrichVerb(
-        spanish: String,
-        dictionaries: AssetDictionaries,
-        dictEntry: DictionaryEntry?,
-        falseFriend: String?,
-        regionalNote: String?,
-        synonyms: List<String>,
-    ): EnrichedGrammar {
-        val baseForLookup: String
-        val isReflexive: Boolean
-        val irregularityType: String?
-        val conjugations: Map<String, List<String>>
-
-        val sourced = dictEntry?.conjugationTable
-        if (!sourced.isNullOrEmpty()) {
-            isReflexive = spanish.lowercase().endsWith("se") && spanish.length > 3
-            baseForLookup = if (isReflexive) spanish.dropLast(2) else spanish
-            irregularityType = null
-            conjugations = sourced
         } else {
-            val conjResult = ConjugationEngine.conjugate(spanish, dictionaries)
-            isReflexive = conjResult.isReflexive
-            baseForLookup = if (isReflexive) spanish.dropLast(2) else spanish
-            irregularityType = conjResult.irregularityType
-            conjugations = conjResult.conjugations
+            emptyList()
         }
-
-        val prepPairing = dictionaries.prepositionPairings[baseForLookup.lowercase()]?.let {
-            "${it.verb} ${it.preposition}: ${it.meaning}"
+        val res = uniffiEnrichGrammar(
+            spanish = spanish,
+            englishMeanings = englishMeanings,
+            pos = pos.toFfi(),
+            dictEntry = professionEntry?.toFfi(),
+            reverseSynonyms = reverseSynonyms,
+        )
+        val mappedGender = when (res.gender) {
+            FfiGender.MASCULINE -> Gender.MASCULINE
+            FfiGender.FEMININE -> Gender.FEMININE
+            FfiGender.NONE -> Gender.NONE
         }
         return EnrichedGrammar(
-            isReflexive = isReflexive,
-            irregularityType = irregularityType,
-            conjugations = conjugations,
-            falseFriendWarning = falseFriend,
-            regionalNote = regionalNote,
-            synonyms = synonyms,
-            prepositionPairing = prepPairing,
+            gender = mappedGender,
+            article = res.article,
+            plural = res.plural,
+            counterpartForm = res.counterpartForm,
+            isReflexive = res.isReflexive,
+            irregularityType = res.irregularityType,
+            conjugations = res.conjugations,
+            serEstarHint = res.serEstarHint,
+            falseFriendWarning = res.falseFriendWarning,
+            synonyms = res.synonyms,
+            regionalNote = res.regionalNote,
+            prepositionPairing = res.prepositionPairing,
         )
     }
 
@@ -197,6 +101,7 @@ object GrammarEnricher {
             for (candidate in candidates) {
                 if (candidate.pos == pos.name && !candidate.spanish.equals(spanish, ignoreCase = true)) {
                     results.add(candidate.spanish)
+                    if (results.size >= 5) return results.toList()
                 }
             }
         }

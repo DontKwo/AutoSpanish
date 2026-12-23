@@ -8,10 +8,12 @@ import sqlite3
 import sys
 import tempfile
 import unittest
+import zlib
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from build_dictionary import (
+    build_dictionary_pack,
     build_sqlite_db,
     clean_examples,
     export_sqlite_to_json,
@@ -102,6 +104,15 @@ class BuildDictionaryTest(unittest.TestCase):
             exported = json.loads(exported_path.read_text(encoding="utf-8"))
             self.assertEqual(exported[0]["pluralForm"], "niños")
             self.assertEqual(exported[1]["english"], ["very"])
+
+            pack_path = tmp_dir / "dictionary.pack"
+            self.assertEqual(build_dictionary_pack(db_path, pack_path), 2)
+            raw_pack = pack_path.read_bytes()
+            self.assertTrue(raw_pack.startswith(b"ASPK\x01\x00"))
+            pack_data = json.loads(zlib.decompress(raw_pack[6:]).decode("utf-8"))
+            self.assertEqual(len(pack_data["entries"]), 2)
+            self.assertEqual(pack_data["entries"][0]["s"], "niño")
+            self.assertIn(["niños", 0], pack_data["inflections"])
 
 
 if __name__ == "__main__":
