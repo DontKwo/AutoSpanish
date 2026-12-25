@@ -1,6 +1,6 @@
 {
   "engine": "astryx-react19-wasm",
-  "run_id": "pw-autospanish-1798029897",
+  "run_id": "pw-autospanish-1798217580",
   "framework": "web",
   "interactions": [
     {
@@ -547,27 +547,27 @@
   "latency_samples": [
     {
       "control_id": "card.tense_btn",
-      "latency_ms": 5.1
+      "latency_ms": 5.7
     },
     {
       "control_id": "search.input",
-      "latency_ms": 1.9
+      "latency_ms": 2.6
     },
     {
       "control_id": "search.lookup_btn",
-      "latency_ms": 7.4
+      "latency_ms": 7.1
     },
     {
       "control_id": "search.entry_row",
-      "latency_ms": 2.0
+      "latency_ms": 2.2
     },
     {
       "control_id": "card.speak_btn",
-      "latency_ms": 1.9
+      "latency_ms": 2.6
     },
     {
       "control_id": "search.paragraph_toggle",
-      "latency_ms": 1.9
+      "latency_ms": 1.6
     },
     {
       "control_id": "search.paragraph_input",
@@ -575,35 +575,35 @@
     },
     {
       "control_id": "search.extract_btn",
-      "latency_ms": 3.5
+      "latency_ms": 3.8
     },
     {
       "control_id": "search.token_chip",
-      "latency_ms": 2.8
+      "latency_ms": 2.6
     },
     {
       "control_id": "add_word.list_select",
-      "latency_ms": 11.02
+      "latency_ms": 10.89
     },
     {
       "control_id": "add_word.save_btn",
-      "latency_ms": 2.7
+      "latency_ms": 1.6
     },
     {
       "control_id": "more.toggle",
-      "latency_ms": 1.3
+      "latency_ms": 1.6
     },
     {
       "control_id": "theme.toggle_btn",
-      "latency_ms": 1.3
+      "latency_ms": 1.1
     },
     {
       "control_id": "lists.backup_json",
-      "latency_ms": 3.3
+      "latency_ms": 3.0
     },
     {
       "control_id": "nav.review",
-      "latency_ms": 3.8
+      "latency_ms": 3.9
     },
     {
       "control_id": "numeric.input",
@@ -611,7 +611,7 @@
     },
     {
       "control_id": "review.speak_btn",
-      "latency_ms": 3.1
+      "latency_ms": 2.8
     },
     {
       "control_id": "review.card_face",
@@ -619,147 +619,147 @@
     },
     {
       "control_id": "review.flip_btn",
-      "latency_ms": 1.7
-    },
-    {
-      "control_id": "review.rate_again",
-      "latency_ms": 5.1
-    },
-    {
-      "control_id": "review.rate_hard",
-      "latency_ms": 1.5
-    },
-    {
-      "control_id": "review.rate_good",
-      "latency_ms": 2.1
-    },
-    {
-      "control_id": "review.rate_easy",
-      "latency_ms": 1.9
-    },
-    {
-      "control_id": "nav.learn",
-      "latency_ms": 2.3
-    },
-    {
-      "control_id": "learn.mode_mcq",
-      "latency_ms": 39.55
-    },
-    {
-      "control_id": "learn.mcq_option",
-      "latency_ms": 4.1
-    },
-    {
-      "control_id": "learn.mode_type",
-      "latency_ms": 1.4
-    },
-    {
-      "control_id": "learn.type_input",
-      "latency_ms": 0.4
-    },
-    {
-      "control_id": "learn.submit_btn",
-      "latency_ms": 2.7
-    },
-    {
-      "control_id": "nav.lists",
-      "latency_ms": 3.8
-    },
-    {
-      "control_id": "lists.create_input",
-      "latency_ms": 0.7
-    },
-    {
-      "control_id": "lists.create_btn",
-      "latency_ms": 2.4
-    },
-    {
-      "control_id": "lists.tab_btn",
-      "latency_ms": 1.4
-    },
-    {
-      "control_id": "lists.filter_all",
-      "latency_ms": 1.0
-    },
-    {
-      "control_id": "lists.filter_input",
-      "latency_ms": 10.67
-    },
-    {
-      "control_id": "lists.export_csv",
-      "latency_ms": 3.6
-    },
-    {
-      "control_id": "lists.export_anki",
-      "latency_ms": 2.2
-    },
-    {
-      "control_id": "lists.export_pdf",
-      "latency_ms": 4.1
-    },
-    {
-      "control_id": "lists.export_docx",
-      "latency_ms": 8.8
-    },
-    {
-      "control_id": "dropzone.file_input",
-      "latency_ms": 1.5
-    },
-    {
-      "control_id": "lists.edit_btn",
-      "latency_ms": 2.2
-    },
-    {
-      "control_id": "edit_word.spanish_input",
-      "latency_ms": 10.0
-    },
-    {
-      "control_id": "edit_word.english_input",
-      "latency_ms": 7.29
-    },
-    {
-      "control_id": "edit_word.save_btn",
-      "latency_ms": 2.7
-    },
-    {
-      "control_id": "lists.edit_btn",
-      "latency_ms": 1.7
-    },
-    {
-      "control_id": "dialog.close",
-      "latency_ms": 1.4
-    },
-    {
-      "control_id": "lists.delete_btn",
       "latency_ms": 1.2
     },
     {
-      "control_id": "confirm.cancel",
-      "latency_ms": 1.6
+      "control_id": "review.rate_again",
+      "latency_ms": 4.0
     },
     {
-      "control_id": "confirm.accept",
-      "latency_ms": 4.8
+      "control_id": "review.rate_hard",
+      "latency_ms": 1.1
     },
     {
-      "control_id": "nav.review",
+      "control_id": "review.rate_good",
+      "latency_ms": 1.5
+    },
+    {
+      "control_id": "review.rate_easy",
       "latency_ms": 1.7
     },
     {
-      "control_id": "review.explore_btn",
-      "latency_ms": 3.4
-    },
-    {
       "control_id": "nav.learn",
-      "latency_ms": 1.6
+      "latency_ms": 1.5
     },
     {
-      "control_id": "learn.explore_btn",
+      "control_id": "learn.mode_mcq",
+      "latency_ms": 40.74
+    },
+    {
+      "control_id": "learn.mcq_option",
+      "latency_ms": 2.4
+    },
+    {
+      "control_id": "learn.mode_type",
+      "latency_ms": 0.8
+    },
+    {
+      "control_id": "learn.type_input",
+      "latency_ms": 0.3
+    },
+    {
+      "control_id": "learn.submit_btn",
       "latency_ms": 1.9
     },
     {
+      "control_id": "nav.lists",
+      "latency_ms": 2.3
+    },
+    {
+      "control_id": "lists.create_input",
+      "latency_ms": 0.6
+    },
+    {
+      "control_id": "lists.create_btn",
+      "latency_ms": 1.4
+    },
+    {
+      "control_id": "lists.tab_btn",
+      "latency_ms": 1.1
+    },
+    {
+      "control_id": "lists.filter_all",
+      "latency_ms": 1.7
+    },
+    {
+      "control_id": "lists.filter_input",
+      "latency_ms": 13.47
+    },
+    {
+      "control_id": "lists.export_csv",
+      "latency_ms": 3.3
+    },
+    {
+      "control_id": "lists.export_anki",
+      "latency_ms": 2.1
+    },
+    {
+      "control_id": "lists.export_pdf",
+      "latency_ms": 4.7
+    },
+    {
+      "control_id": "lists.export_docx",
+      "latency_ms": 8.0
+    },
+    {
+      "control_id": "dropzone.file_input",
+      "latency_ms": 1.1
+    },
+    {
+      "control_id": "lists.edit_btn",
+      "latency_ms": 1.5
+    },
+    {
+      "control_id": "edit_word.spanish_input",
+      "latency_ms": 12.05
+    },
+    {
+      "control_id": "edit_word.english_input",
+      "latency_ms": 11.12
+    },
+    {
+      "control_id": "edit_word.save_btn",
+      "latency_ms": 2.5
+    },
+    {
+      "control_id": "lists.edit_btn",
+      "latency_ms": 1.1
+    },
+    {
+      "control_id": "dialog.close",
+      "latency_ms": 1.3
+    },
+    {
+      "control_id": "lists.delete_btn",
+      "latency_ms": 0.9
+    },
+    {
+      "control_id": "confirm.cancel",
+      "latency_ms": 1.9
+    },
+    {
+      "control_id": "confirm.accept",
+      "latency_ms": 6.5
+    },
+    {
+      "control_id": "nav.review",
+      "latency_ms": 1.4
+    },
+    {
+      "control_id": "review.explore_btn",
+      "latency_ms": 4.9
+    },
+    {
+      "control_id": "nav.learn",
+      "latency_ms": 2.0
+    },
+    {
+      "control_id": "learn.explore_btn",
+      "latency_ms": 4.2
+    },
+    {
       "control_id": "nav.lookup",
-      "latency_ms": 47.67
+      "latency_ms": 59.41
     }
   ]
 }
