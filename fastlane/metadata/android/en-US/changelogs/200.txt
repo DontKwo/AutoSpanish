@@ -1,0 +1,3 @@
+- Safe transactional Backup & Restore, preserved reviews, orphan link cleanup, 365-day interval cap, and UTF-8 Excel-safe CSV.
+- Offline core words (muy, yo, por favor), single-pass dictionary warm-up, opt-in online lookup (off by default), and Wiktionary attribution.
+- Finite flashcards, lenient answer checking, WCAG AA contrast, and de-Googled AutoSpanish-Android-FOSS.apk build.

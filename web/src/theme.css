@@ -1,0 +1,79 @@
+:root {
+  --ui-accent: #4f46e5;
+  --ui-accent-text: #ffffff;
+  --ui-accent-soft: #e3e1fc;
+  --ui-accent-ink: #1b1464;
+  --ui-amber: #b45309;
+  --ui-amber-soft: #ffe8c2;
+  --ui-teal: #0f766e;
+  --ui-max-card-list: 340px;
+}
+
+:root[data-theme="dark"] {
+  --ui-accent: #4f46e5;
+  --ui-accent-text: #ffffff;
+  --ui-accent-soft: #312e81;
+  --ui-accent-ink: #e0e7ff;
+  --ui-amber: #f59e0b;
+  --ui-amber-soft: #451a03;
+  --ui-teal: #5eead4;
+}
+
+.as-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background-color: var(--ui-accent-soft);
+  color: var(--ui-accent-ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.ui-btn-primary .as-tag {
+  background-color: var(--ui-accent-text);
+  color: var(--ui-accent);
+}
+
+.as-badge-warn {
+  background-color: var(--ui-amber-soft);
+  color: var(--ui-text);
+  border: 1px solid var(--ui-amber);
+  border-radius: var(--ui-radius);
+  padding: var(--sp-2) var(--sp-3);
+  font-size: 13px;
+}
+
+.as-list-scroll {
+  max-height: var(--ui-max-card-list);
+}
+
+.as-flashcard {
+  width: 100%;
+  min-height: 180px;
+  padding: var(--sp-5);
+  border-radius: 12px;
+  border: 1px solid var(--ui-border);
+  background-color: var(--ui-surface-2);
+  color: var(--ui-text);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: var(--sp-2);
+  cursor: pointer;
+}
+
+.as-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.as-table th,
+.as-table td {
+  text-align: left;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--ui-border);
+}

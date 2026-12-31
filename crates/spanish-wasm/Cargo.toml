@@ -1,0 +1,19 @@
+[package]
+name = "spanish-wasm"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "WebAssembly bindings exposing spanish-core to the AutoSpanish Astryx web app."
+
+[package.metadata.wasm-pack.profile.release]
+wasm-opt = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+name = "spanish_wasm"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+spanish-core = { path = "../spanish-core" }
+wasm-bindgen = "0.2"

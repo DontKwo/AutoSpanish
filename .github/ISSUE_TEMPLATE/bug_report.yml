@@ -1,0 +1,40 @@
+name: Bug report
+description: Something does not work as expected
+labels: ["bug", "needs-triage"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, what you got.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. Open ...\n2. Tap ...\n3. See ..."
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      placeholder: "0.2.0 (see Settings -> About)"
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Build and Android version
+      options:
+        - AutoSpanish-Android.apk (standard)
+        - AutoSpanish-Android-FOSS.apk (FOSS)
+        - Built from source
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      render: text
