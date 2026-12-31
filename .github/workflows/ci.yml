@@ -71,7 +71,7 @@ jobs:
 
       - name: Setup sccache
         if: matrix.language == 'java-kotlin'
-        uses: mozilla-actions/sccache-action@v0.0.9
+        uses: mozilla-actions/sccache-action@v0.0.11
 
       - name: Install cargo-ndk
         if: matrix.language == 'java-kotlin'
@@ -173,7 +173,7 @@ jobs:
         uses: Swatinem/rust-cache@v2
 
       - name: Setup sccache
-        uses: mozilla-actions/sccache-action@v0.0.9
+        uses: mozilla-actions/sccache-action@v0.0.11
 
       - name: Install wasm-pack
         uses: taiki-e/install-action@v2
@@ -275,7 +275,7 @@ jobs:
         uses: Swatinem/rust-cache@v2
 
       - name: Setup sccache
-        uses: mozilla-actions/sccache-action@v0.0.9
+        uses: mozilla-actions/sccache-action@v0.0.11
 
       - name: Install cargo-ndk
         uses: taiki-e/install-action@v2
@@ -391,7 +391,7 @@ jobs:
       - name: Cache Cargo Build
         uses: Swatinem/rust-cache@v2
       - name: Setup sccache
-        uses: mozilla-actions/sccache-action@v0.0.9
+        uses: mozilla-actions/sccache-action@v0.0.11
       - name: Install cargo-ndk
         uses: taiki-e/install-action@v2
         env:
@@ -460,7 +460,7 @@ jobs:
       - name: Cache Cargo Build
         uses: Swatinem/rust-cache@v2
 
-      - uses: mozilla-actions/sccache-action@v0.0.9
+      - uses: mozilla-actions/sccache-action@v0.0.11
 
       - uses: actions/setup-node@v7
         with:
@@ -515,7 +515,7 @@ jobs:
       - name: Cache Cargo Build
         uses: Swatinem/rust-cache@v2
 
-      - uses: mozilla-actions/sccache-action@v0.0.9
+      - uses: mozilla-actions/sccache-action@v0.0.11
 
       - uses: actions/setup-node@v7
         with:
@@ -720,7 +720,7 @@ jobs:
       - name: Cache Cargo Build
         uses: Swatinem/rust-cache@v2
 
-      - uses: mozilla-actions/sccache-action@v0.0.9
+      - uses: mozilla-actions/sccache-action@v0.0.11
 
       - name: Setup uv
         uses: astral-sh/setup-uv@v7
